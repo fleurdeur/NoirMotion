@@ -200,19 +200,25 @@ jobs:
       - uses: actions/download-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts
-      - name: Create release
+      - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          shopt -s globstar
-          mapfile -t files < <(find artifacts -type f)
-          if [ "${#files[@]}" -eq 0 ]; then echo "no build artifacts were downloaded" >&2; exit 1; fi
-          gh release create "${{ github.ref_name }}" "${files[@]}" --title "${{ github.ref_name }}" --generate-notes
+          mapfile -t apks < <(find artifacts -type f -name '*.apk' | sort)
+          if [ "${#apks[@]}" -eq 0 ]; then echo "no APKs were downloaded" >&2; exit 1; fi
+          echo "Releasing ${GITHUB_REF_NAME} with ${#apks[@]} APK(s):"
+          printf '  %s\n' "${apks[@]}"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${apks[@]}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${apks[@]}" --title "${GITHUB_REF_NAME}" --generate-notes
+          fi
 
   verify:
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /opt/android-sdk
+      ANDROID_SDK_ROOT: /opt/android-sdk
       ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
     steps:
       - name: Install packages
