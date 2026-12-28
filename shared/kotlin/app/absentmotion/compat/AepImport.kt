@@ -12,21 +12,21 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import java.util.Locale
 
-/**
- * Read-only After Effects project reader for RIFX/Egg! .aep files and the XML
- * .aepx variant.
- *
- * .aep: follows the public chunk layout used by After Effects. The root form is
- * RIFX/Egg!, items live in Fold/Item lists, composition settings in cdta and
- * layer records in Layr/ldta. Transform properties are read from the layer's
- * tdgp tree, including their keyframe lists. Effects, masks and text still need
- * a dedicated mapping and are not executed.
- * .aepx: reads compositions, composition settings and layer metadata from the
- * documented XML structure.
- *
- * Imported compositions become ordinary editable scenes. Media and unsupported
- * operators are reported by the normal import report.
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 object AepImport {
     private const val MAX_DEPTH = 128
     private const val MAX_ITEMS = 20_000

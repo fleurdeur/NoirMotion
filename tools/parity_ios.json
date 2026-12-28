@@ -482,7 +482,7 @@
     },
     "ui/export/ExportScreen.kt": {
       "swift": ["Export/ExportScreen.swift"],
-      "hash": "f452596b7c46"
+      "hash": "8e121a6bfce7"
     },
     "ui/export/SmoothingHelp.kt": {
       "swift": ["Export/ExportScreen.swift"],
@@ -601,7 +601,7 @@
     },
     "ui/home/ProjectSafetyUi.kt": {
       "swift": ["Core/Root.swift", "Home/VersionHistory.swift"],
-      "hash": "5e85ea83986b"
+      "hash": "3f50bd9eeef8"
     },
     "ui/home/RecentlyDeleted.kt": {
       "swift": ["Home/HomeScreen.swift"],
@@ -613,7 +613,7 @@
     },
     "ui/home/SettingsDrawer.kt": {
       "swift": ["Home/SettingsDrawer.swift", "Home/SettingsRows.swift"],
-      "hash": "a8389c158896"
+      "hash": "7d60f534443e"
     },
     "ui/home/SettingsPage.kt": {
       "swift": ["Home/SettingsPage.swift"],
@@ -688,6 +688,16 @@
       "swift": ["Core/Motion.swift"],
       "hash": "8d9bc2874079"
     },
+    "ui/theme/ChristmasDecor.kt": {
+      "swift": [],
+      "reason": "Android-only seasonal snowfall behind the Christmas theme; iOS has no snowfall overlay",
+      "hash": "e946ef604d2e"
+    },
+    "ui/theme/ShowTouches.kt": {
+      "swift": [],
+      "reason": "Android-only touch visualization overlay; iOS does not expose a matching app-wide touch overlay",
+      "hash": "63c1446f86bc"
+    },
     "ui/theme/UiFont.kt": {
       "swift": ["Core/Type.swift"],
       "hash": "9cfcbb24057a"
@@ -720,6 +730,9 @@
     "installing an update from inside the app and its notification: an iPhone app cannot install itself": ["update_background_hint", "update_channel", "update_checking_download", "update_downloading", "update_foreground_hint", "update_hide", "update_not_installed", "update_notification_downloading", "update_notification_install", "update_notification_ready", "update_notify_channel", "update_notify_done", "update_open_failed", "update_permission_body", "update_permission_denied", "update_permission_first", "update_permission_title", "update_ready_to_install", "update_reconnecting", "update_stopped", "update_waiting"],
     "notification of an Android background service; iOS has none": ["downloader_notify_done", "downloader_notify_failed", "export_notify_channel", "import_notify_done", "import_notify_failed", "import_notify_title"],
     "Android permissions that iOS does not have (nearby devices, storage, one camera notice)": ["send_camera", "send_nearby", "send_nearby_blocked", "storage_permission_explain"],
+    "Android-only screen recording controls and status messages; iOS uses system screen recording rather than in-app recording": ["keep_noirmotion_open_and_your_screen", "noirmotion_closed_unexpectedly", "settings_recorder_1080p", "settings_recorder_1440p", "settings_recorder_24fps", "settings_recorder_30fps", "settings_recorder_480p", "settings_recorder_60fps", "settings_recorder_720p", "settings_recorder_audio", "settings_recorder_bitrate", "settings_recorder_bitrate_value", "settings_recorder_cancelled", "settings_recorder_fps", "settings_recorder_mic_needed", "settings_recorder_native", "settings_recorder_recording", "settings_recorder_resolution", "settings_recorder_saved", "settings_recorder_start", "settings_recorder_stop"],
+    "Android-only editor touch overlay setting": ["settings_show_touches"],
+    "Android-only seasonal snowfall option for the Christmas theme": ["theme_snowfall"],
     "Android reads, checks and writes media with its own codec classes; the iPhone and computer classes have their own messages": ["export_error_audio_encoder", "export_error_cannot_encode", "export_error_mp3", "export_error_mp3_settings", "export_note_software", "media_error_decode_frame", "media_error_import_frame", "media_error_interp_import", "media_error_interp_render", "media_error_interp_source", "media_error_interp_wrong_frame"],
     "backup_saved": "the iPhone says where the backup is in the Files app (backup_saved_in_app)",
     "engine_error_gpu_capture": "message of the Android graphics check at start",
@@ -751,6 +764,7 @@
     "pairedName": "a computer hosts Edit from phone; the iPhone joins it",
     "offerDismissed": "read by the shared tour state",
     "pointAdjust": "read by the shared preview gestures",
+    "releasedAtNanos": "Android-only touch overlay fade timing; iOS has no matching app-wide touch visualization",
     "snapGuides": "drawn by the shared preview"
   }
 }

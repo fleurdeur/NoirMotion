@@ -73,7 +73,7 @@ data class Palette(
     val SelectionBorder: Color? = null,
     val SelectionHandle: Color? = null,
     val KeyDiamond: Color? = null,
-    /** The Christmas edition: enables the decoration overlay (garland, ornaments, snow). */
+
     val christmas: Boolean = false,
 ) {
     fun toMap(): Map<String, Color> = linkedMapOf(
@@ -487,7 +487,7 @@ data class Palette(
             PressHome = Color(0x12000000),
         )
 
-        /** Eye-comfort Christmas: deep pine greens with warm muted red accents and cream home ink. */
+
         val Christmas = AbsentMotion.copy(
             TopBar = Color(0xFF0B100C),
             PreviewBg = Color(0xFF0A0E0B),
@@ -554,11 +554,11 @@ data class Palette(
             christmas = true,
         )
 
-        /**
-     * Experimental iOS-like look: iOS system blue, near-black grouped backgrounds
-     * and crisp light/dark surfaces. The glass, blur and sliding-navbar effects
-     * that belong to it are applied by the platform layer (Haze on Android).
-     */
+
+
+
+
+
     val Ios = Dark.copy(
         TopBar = Color(0xFF0C0C0E),
         PreviewBg = Color(0xFF000000),
