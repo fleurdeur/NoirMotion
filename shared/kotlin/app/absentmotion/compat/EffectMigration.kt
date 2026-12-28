@@ -21,6 +21,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.withSign
 
 class EffectMigration(
@@ -28,6 +29,9 @@ class EffectMigration(
     private val catalog: EffectCatalog,
     private val textureSize: (String) -> Pair<Int, Int>? = { null },
 ) {
+    private val definitionsById = catalog.definitions.associateBy { it.id }
+    private val definitionsByKey = catalog.definitions.associateBy { it.key }
+
     class Conversion(
         val to: String?,
         val power: Float = 1f,
@@ -77,7 +81,20 @@ class EffectMigration(
         val prefer: List<Rule> = emptyList(),
     )
 
-    data class Result(val scene: Scene, val converted: Map<String, Int>, val dropped: Set<String>, val changed: Boolean = converted.isNotEmpty())
+    /** One effect or setting group that needs the user's decision after import. */
+    data class Gap(
+        val id: String,
+        val label: String,
+        val properties: List<String>,
+        /** True when the whole effect was missing, not only some of its settings. */
+        val missing: Boolean = false,
+        /** Native effects that look closest, best first. */
+        val suggestions: List<String> = emptyList(),
+        /** Effect the importer used as a temporary stand-in, if any. */
+        val mappedTo: String? = null,
+    ) : java.io.Serializable
+
+    data class Result(val scene: Scene, val converted: Map<String, Int>, val dropped: Set<String>, val gaps: List<Gap> = emptyList(), val changed: Boolean = converted.isNotEmpty())
 
     private val BlendAliases = mapOf("difference" to "diff", "add" to "linear-dodge", "luminosity" to "luminance")
     private val textureProperties = rules.mapValues { (_, rule) ->
@@ -89,6 +106,11 @@ class EffectMigration(
     fun migrate(scene: Scene): Result {
         val converted = linkedMapOf<String, Int>()
         val dropped = sortedSetOf<String>()
+        val gaps = linkedMapOf<String, MutableSet<String>>()
+        fun noteGap(node: XmlNode, properties: Collection<String>) {
+            val id = node["id"] ?: return
+            gaps.getOrPut(id) { linkedSetOf() }.addAll(properties)
+        }
         var renamed = false
         val media = scene.node.children.filter { it.name == "media" }.mapNotNull { m ->
             val w = m["width"]?.finiteFloat()?.takeIf { it > 0f } ?: return@mapNotNull null
@@ -97,6 +119,14 @@ class EffectMigration(
         }.toMap(mutableMapOf<String, FloatArray?>())
         fun visit(node: XmlNode, dims: FloatArray, clipped: Boolean = false): XmlNode {
             val baseRule = if (node.name == "effect") rules[node["id"]] else null
+            if (node.name == "effect" && baseRule == null) inferTarget(node)?.let { target ->
+                renamed = true
+                converted.merge("${node["id"]!!.substringAfterLast('.')} → ${target.name}", 1, Int::plus)
+                val translated = remap(node, target)
+                return translated.copy(children = translated.children.map { child ->
+                    if (child.name == "property") child else visit(child, dims, clipped)
+                })
+            }
             val chosen = baseRule?.let { r ->
                 (r.prefer + r).firstNotNullOfOrNull { candidate ->
                     if (candidate.onlyWith != null && node.children.none { c -> c.name == "property" && c["name"] == candidate.onlyWith }) {
@@ -117,6 +147,16 @@ class EffectMigration(
                 }) else convertedEffect
             }
             if (rule == null && node.name == "effect" && node["id"] == "absent.cube") oldAlightCube(node)?.let { renamed = true; return it }
+            // Effects nothing maps to are still offered for manual replacement,
+            // with every property (and its keyframes/easing) left intact.
+            if (node.name == "effect" && rule == null && own == null) {
+                val id = node["id"]
+                val known = id != null && (definitionsById.containsKey(id) || definitionsByKey.containsKey(id)) || id == "absent.cube"
+                if (id != null && !known) {
+                    val props = node.children.filter { it.name == "property" }.mapNotNull { it["name"] }
+                    noteGap(node, props)
+                }
+            }
             val here = if (node.name in Scene.LAYER_TAGS) BlendAliases[node["blending"]]?.let { renamed = true; node.with("blending", it) } ?: node else node
             val inner = if (here.name in Scene.LAYER_TAGS) layerDims(here, dims, media) else if (here.name == "scene") groupFrame(here, dims) else dims
             return if (here.children.isEmpty()) here else here.copy(children = here.children.map { visit(it, inner, here["clippingMask"] == "true") })
@@ -126,8 +166,17 @@ class EffectMigration(
         val foreign = scene.node["am"]?.startsWith("com.alightcreative") == true
         var root = visit(if (foreign) limitedEasing(scene.node) else scene.node, floatArrayOf(w, h, 0f, w, h, w, h, 1f, 1f, w, h, 1f, 1f))
         if (foreign) root = root.copy(attrs = root.attrs + ("am" to "app.absentmotion") + ("alightImport" to "true") + ("alightPivots" to "true"), children = root.children.map { heldGroup(alightStrokes(pixelText(premulBlend(squaredBlendOpacity(it))))) }).let(::pivotPlaced)
-        val modified = converted.isNotEmpty() || renamed || foreign
-        return Result(if (!modified) scene else Scene(root), converted, dropped, modified)
+        val modified = converted.isNotEmpty() || renamed || foreign || gaps.isNotEmpty()
+        val made = gaps.map { (id, properties) ->
+            val name = definitionsById[id]?.name ?: id.substringAfterLast('.').replace('-', ' ')
+            Gap(id, name, properties.toList(), missing = true,
+                suggestions = catalog.definitions.filter { it.available }.map { d ->
+                    val words = (name.lowercase() + " " + properties.joinToString(" ").lowercase()).split(Regex("[^a-z0-9]+")).filter { it.length > 2 }.toSet()
+                    val text = (d.name + " " + d.description + " " + d.params.joinToString(" ") { it.label }).lowercase()
+                    d.id to words.count { text.contains(it) }
+                }.filter { it.second > 0 }.sortedByDescending { it.second }.take(3).map { it.first })
+        }
+        return Result(if (!modified) scene else Scene(root), converted, dropped, made)
     }
 
     private fun oldAlightCube(effect: XmlNode): XmlNode? {
@@ -137,6 +186,93 @@ class EffectMigration(
         val missing = listOf("alHeight", "alDepth").filter { prop(it) == null }
         return if (missing.isEmpty()) null else effect.copy(children = effect.children + missing.map { edge.with("name", it) })
     }
+
+    /** A conservative match: only exporter spelling/punctuation variants, never vague similarity. */
+    private fun inferTarget(effect: XmlNode): EffectDefinition? {
+        val id = effect["id"] ?: return null
+        if (definitionsById.containsKey(id) || definitionsByKey.containsKey(id)) return null
+        val localName = id.substringAfterLast('.').replace('-', ' ').replace('_', ' ')
+        val sources = listOfNotNull(
+            id.substringAfterLast('.'),
+            localName,
+            effect["name"],
+            effect["label"],
+        ).map(::matchName).filter { it.isNotEmpty() }.toSet()
+        if (sources.isEmpty()) return null
+        fun targetNames(target: EffectDefinition): Set<String> = (
+            listOf(target.id.substringAfterLast('.'), target.key, target.name, target.page) + target.aliases
+        ).map(::matchName).filter { it.isNotEmpty() }.toSet()
+        val available = catalog.definitions.filter { it.available }
+        return available.firstOrNull { target -> targetNames(target).any { it in sources } }
+            ?: catalog.definitions.firstOrNull { target -> targetNames(target).any { it in sources } }
+    }
+
+    /** Stable, punctuation-insensitive property matching for exporter name variants. */
+    private fun matchName(value: String): String = value.lowercase().filter { it.isLetterOrDigit }
+
+    /** Swaps one imported effect for a chosen one, keeping every property value, keyframe, and easing. */
+    private fun remap(effect: XmlNode, definition: EffectDefinition): XmlNode {
+        if (effect.name != "effect") return effect
+        val from = effect["id"]
+        val source = from?.let { definitionsById[it] ?: definitionsByKey[it] }
+        val renamed = effect.children.map { child ->
+            if (child.name != "property") return@map child
+            val name = child["name"] ?: return@map child
+            val param = definition.params.firstOrNull { it.id == name }
+                ?: source?.params?.firstOrNull { it.id == name }?.let { old ->
+                    val label = old.label.lowercase()
+                    definition.params.firstOrNull { it.label.lowercase() == label }
+                }
+                ?: definition.params.firstOrNull { matchName(it.id) == matchName(name) }
+                ?: definition.params.firstOrNull { matchName(it.label) == matchName(name) }
+                ?: source?.params?.firstOrNull { matchName(it.id) == matchName(name) }?.let { old ->
+                    definition.params.firstOrNull { matchName(it.label) == matchName(old.label) }
+                }
+                ?: source?.params?.firstOrNull { matchName(it.label) == matchName(name) }?.let { old ->
+                    definition.params.firstOrNull { matchName(it.id) == matchName(old.id) }
+                        ?: definition.params.firstOrNull { matchName(it.label) == matchName(old.label) }
+                }
+                ?: child["label"]?.let { label -> definition.params.firstOrNull { matchName(it.label) == matchName(label) || matchName(it.id) == matchName(label) } }
+            if (param == null || param.id == name) child else child.with("name", param.id)
+        }
+        return effect.copy(
+            attrs = (effect.attrs - "gen") + ("id" to definition.id) + ("importedFrom" to (effect["importedFrom"] ?: from ?: "")),
+            children = renamed,
+        )
+    }
+
+    /**
+     * Normalizes a converted color to #aarrggbb. Other editors export colors
+     * as #rrggbb or as rgb triplets in 0-255 (or 0-1) space; NoirMotion's color
+     * params parse only #aarrggbb, so anything else fell back to black.
+     */
+    private fun colorText(text: String): String {
+        var t = text.trim()
+        if (t.startsWith("rgb", true)) t = t.substringAfter('(', "").substringBeforeLast(')', "").trim()
+        if (t.startsWith("#")) {
+            val hex = t.substring(1)
+            return when (hex.length) {
+                3 -> "#ff" + hex.map { "$it$it" }.joinToString("")
+                6 -> "#ff" + hex
+                else -> t
+            }
+        }
+        val parts = t.split(',').map { it.trim().finiteFloat() }
+        if (parts.size >= 3 && parts.take(3).all { it != null }) {
+            val rgb = parts.take(3).map { it!! }
+            fun channel(v: Float, scaled: Boolean) = ((if (scaled) v * 255f else v).roundToInt()).coerceIn(0, 255)
+            val scaled = rgb.max() <= 1f
+            val a = parts.getOrNull(3)?.let { channel(it, it <= 1f) } ?: 255
+            return "#%02x%02x%02x%02x".format(a, channel(rgb[0], scaled), channel(rgb[1], scaled), channel(rgb[2], scaled))
+        }
+        return text
+    }
+
+    /** Rewrites a color property's value and every keyframe value as #aarrggbb, keeping easing. */
+    private fun XmlNode.colored(): XmlNode = copy(
+        attrs = attrs["value"]?.let { attrs + ("value" to colorText(it)) } ?: attrs,
+        children = children.map { if (it.name == "kf" && it["v"] != null) it.with("v", colorText(it["v"]!!)) else it },
+    )
 
     private fun layerDims(layer: XmlNode, dims: FloatArray, media: MutableMap<String, FloatArray?>): FloatArray {
         val size = sizeOf(layer)
@@ -310,7 +446,15 @@ class EffectMigration(
             if (name in gates || (turn != null && (name == turn.quat || name == turn.spin))) continue
             val conversions = rule.params[name]
             if (conversions == null) {
-                if (keep && own.params.any { it.id == name }) made.putIfAbsent(name, child) else drop(name)
+                // No explicit conversion, but the target has a parameter with
+                // the same name (or the same label): carry the property over
+                // whole, so its value, keyframes and easing survive instead of
+                // being silently dropped.
+                val same = own.params.firstOrNull { it.id == name }
+                    ?: child["label"]?.let { label -> own.params.firstOrNull { it.label.equals(label, true) } }
+                if (same != null) made.putIfAbsent(same.id, property(child, same.id, same.type) { if (same.type == "color") colorText(it) else it })
+                else if (keep && own.params.any { it.id == name }) made.putIfAbsent(name, child)
+                else drop(name)
                 continue
             }
             val split = conversions.size > 1
@@ -321,9 +465,10 @@ class EffectMigration(
                 if (c != null && c.texts.isNotEmpty() && values(child).any { textFor(it, c) == null }) { drop(name); return@forEachIndexed }
                 if (param != null) {
                     val off = c.gate?.let { gate -> sibling(gate)?.valueAt(0f)?.trim() != "true" } ?: false
-                    made[param.id] = if (off) XmlNode("property", mapOf("name" to param.id, "type" to param.type, "value" to "#00000000"))
+                    val convertedNode = if (off) XmlNode("property", mapOf("name" to param.id, "type" to param.type, "value" to "#00000000"))
                         else if (c.slot >= 0) slotted(made[param.id], child, param.id, param.type, rule.set[param.id] ?: param.default, c.slot) { convertAt(it, c, -1, 0f, child.isKeyframed) }
                         else linked(child, param.id, param.type, c, if (c.component >= 0) c.component else if (split && c.take == 0) i else -1)
+                    made[param.id] = if (param.type == "color" && c.slot < 0) convertedNode.colored() else convertedNode
                 } else if (c?.neutral == null || values(child).any { !same(if (split) it.split(',').getOrElse(i) { "" } else it, c.neutral) }) {
                     drop(if (split) "$name (${i + 1})" else name)
                 }
@@ -341,7 +486,7 @@ class EffectMigration(
             if (effect.children.any { it.name == "property" && it["name"] == name }) continue
             for (c in conversions) {
                 val param = c?.absent?.let { c.to?.let { to -> own.params.firstOrNull { it.id == to } } } ?: continue
-                if (param.id !in made && (!c.frame || effect["locallyApplied"] == "false")) made[param.id] = linked(XmlNode("property", mapOf("value" to c.absent)), param.id, param.type, c, c.component)
+                if (param.id !in made && (!c.frame || effect["locallyApplied"] == "false")) made[param.id] = linked(XmlNode("property", mapOf("value" to c.absent)), param.id, param.type, c, c.component).let { if (param.type == "color") it.colored() else it }
             }
         }
         val fixed = rule.set.filterKeys { it !in made }.mapNotNull { (id, value) ->

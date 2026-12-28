@@ -91,7 +91,7 @@ data class EffectParam(
     }
 }
 
-data class EffectPass(val target: String, val sksl: String?, val blur: String?, val downsample: Int, val condition: Pair<String, Float>?)
+data class EffectPass(val target: String, val sksl: String?, val blur: String?, val downsample: Int, val condition: Pair<String, Float>?, val samples: Int = 1)
 
 data class EffectShortcut(val key: String, val name: String, val description: String, val since: String? = null, val also: List<String> = emptyList())
 
@@ -130,6 +130,7 @@ data class EffectDefinition(
     val repeat: String? = null,
     val condition: Pair<String, Float>? = null,
     val sides: String? = null,
+    val samples: Int = 1,
 ) {
     val available: Boolean get() = status == "ok"
     val pictureFiles: List<String> get() = images.values.filter { it.endsWith(".png") }
@@ -177,6 +178,9 @@ data class EffectDefinition(
         })
     }
 
+    /** Effective downsample for a pass given this effect's sample count: fewer samples = higher downsample = lower quality but faster. */
+    fun qualityDownsample(baseDownsample: Int): Int = if (samples <= 1) baseDownsample.coerceAtLeast(2) else baseDownsample
+
     fun bounded(param: EffectParam, seconds: Float, value: (EffectParam) -> Float): EffectParam {
         if (!param.layerTime && param.after == null) return param
         val floor = params.firstOrNull { it.id == param.after }?.let { p -> bounded(p, seconds, value).let { b -> value(p).coerceIn(b.min, b.max) } }
@@ -194,7 +198,7 @@ data class EffectDefinition(
     }
 
     fun runtimeXml(): String = XmlNode("effect", listOfNotNull("id" to id, sksl?.let { "sksl" to it }, sides?.let { "sides" to it }, repeat?.let { "repeat" to it },
-        condition?.let { "when" to it.first }, condition?.let { "above" to it.second.toString() }).toMap(),
+        condition?.let { "when" to it.first }, condition?.let { "above" to it.second.toString() }, samples.takeIf { it > 1 }?.let { "samples" to it.toString() }).toMap(),
         params.map { XmlNode("param", mapOf("name" to it.id, "value" to it.missingDefault)) } +
             passes.map { p ->
                 XmlNode("pass", listOfNotNull("target" to p.target, p.sksl?.let { "sksl" to it }, p.blur?.let { "blur" to it }, "downsample" to "${p.downsample}",
@@ -229,6 +233,7 @@ data class EffectDefinition(
                 page = json.optString("name", key).lowercase(Locale.US).replace(Regex("[^a-z0-9]"), ""),
                 aliases = List(aliases.length()) { aliases.optString(it) }.filter { it.isNotBlank() },
                 passes = stages.passes, images = stages.images, repeat = stages.repeat, condition = stages.condition, sides = json.optString("sides").takeIf { it.isNotBlank() },
+                samples = json.optInt("samples", 1).coerceIn(1, 16),
                 alsoIn = (json.optJSONArray("also") ?: JSONArray()).let { a -> List(a.length()) { a.getString(it) } }.onEach { require(it in EffectCatalog.Categories && it != category) { "$key: unknown also category $it" } },
                 shortcuts = List(shortcuts.length()) { i ->
                     shortcuts.getJSONObject(i).let { s ->
@@ -265,7 +270,7 @@ data class EffectDefinition(
                 val raw = p.opt("blur")
                 val blur = if (raw is Number) raw.toDouble().also { require(it.isFinite()) { "$key: pass $target blur" } }.toString() else (raw as? String)?.let(::number)
                 require((sksl == null) != (blur == null) && (sksl?.toByteArray()?.size ?: 0) <= 64 * 1024) { "$key: pass $target needs one shader or blur" }
-                EffectPass(target, sksl, blur, p.optInt("downsample", 1).coerceIn(1, 8), condition(p.optJSONObject("when")))
+                EffectPass(target, sksl, blur, p.optInt("downsample", 1).coerceIn(1, 8), condition(p.optJSONObject("when")), p.optInt("samples", 1).coerceIn(1, 16))
             }
             return Stages(passes, pictures, json.optString("repeat").takeIf { it.isNotBlank() }?.let(::number), condition(json.optJSONObject("when")))
         }

@@ -315,23 +315,23 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. To repo
 
 ## Credits
 
-Thanks to [TrueMotion](https://github.com/Mushroom65/TrueMotion) by Mushroom65, a project based on NoirMotion, for feature
+Thanks to [TrueMotion](https://github.com/Mushroom65/TrueMotion) by Mushroom65, a project based on AbsentMotion, for feature
 ideas, including the Particles effect.
 
-Thanks to [NoirMotion Pro](https://github.com/duplexspy/NoirMotion-pro) by duplexspy, a project based on NoirMotion,
+Thanks to [Absent Motion Pro](https://github.com/duplexspy/AbsentMotion-pro) by duplexspy, a project based on AbsentMotion,
 for suggesting online font search.
 
-Thanks to [NoirMotion](https://github.com/skybord32222/NoirMotion) by skybord32222, a project based on NoirMotion, for the
+Thanks to [AbsentMotion](https://github.com/skybord32222/AbsentMotion) by skybord32222, a project based on AbsentMotion, for the
 physics code that Text Physics is built on.
 
-Thanks to [dexkaua](https://github.com/dexkaua/NoirMotionteste/tree/codex/font-library-desktop) for the desktop font library
-work that informed the font import fixes, and for the [selective Paste Style](https://github.com/dexkaua/NoirMotion/tree/codex/selective-paste-style)
+Thanks to [dexkaua](https://github.com/dexkaua/AbsentMotionteste/tree/codex/font-library-desktop) for the desktop font library
+work that informed the font import fixes, and for the [selective Paste Style](https://github.com/dexkaua/AbsentMotion/tree/codex/selective-paste-style)
 work that Paste Style options are based on.
 
 Thanks to [krutkrutaya](https://github.com/krutkrutaya), [sanzydev](https://github.com/sanzydev), [Hada45](https://github.com/Hada45)
 and [Mandrusian](https://github.com/Mandrusian) for the features and fixes they contributed, listed in each release's notes.
 
-Thanks to [Schnitt](https://github.com/fleurdeur/Schnitt), a project based on NoirMotion, for the ideas behind markers from MIDI files and the swinging bones in
+Thanks to [Schnitt](https://github.com/fleurdeur/Schnitt), a project based on AbsentMotion, for the ideas behind markers from MIDI files and the swinging bones in
 2D Bones. The code here was written separately.
 
 Thanks to platinumcm ([discord.gg/devizon](https://discord.gg/devizon)) for the preview cache and editing speed-ups they measured
@@ -344,9 +344,9 @@ photographs. The voice and music splitter uses [Spleeter](https://github.com/dee
 
 ## Licence
 
-NoirMotion 5.5 and later is released under the [Apache License 2.0](LICENSE). You may use, change and share it, also in
-closed-source apps, as long as you keep [`NOTICE`](NOTICE) and show its credit, "Based on NoirMotion by the NoirMotion
-authors, https://github.com/Comett1225/NoirMotion", where your app lists licences or credits. Versions 5.0 to 5.4.6 were
+AbsentMotion 5.5 and later is released under the [Apache License 2.0](LICENSE). You may use, change and share it, also in
+closed-source apps, as long as you keep [`NOTICE`](NOTICE) and show its credit, "Based on AbsentMotion by the AbsentMotion
+authors, https://github.com/Comett1225/AbsentMotion", where your app lists licences or credits. Versions 5.0 to 5.4.6 were
 released under the GNU General Public License v3.0 (GPL-3.0) and stay under it; 4.x and earlier were released under the
 Apache License 2.0. Some media decoders in FFamp are based on FFmpeg and stay under the LGPL (listed in FFamp's
 `LGPL_FILES.md`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the third-party software it uses (Skia,
