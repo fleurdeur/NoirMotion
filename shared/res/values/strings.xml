@@ -3914,4 +3914,6 @@
         <item quantity="one">%1$s effect will be added</item>
         <item quantity="other">%1$s effects will be added</item>
     </plurals>
+    <string name="aep_unreadable">This After Effects project could not be read.</string>
+    <string name="aep_report_effects">Some After Effects effects are not yet supported and will not appear.</string>
 </resources>

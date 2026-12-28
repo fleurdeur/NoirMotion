@@ -8,6 +8,7 @@ import app.absentmotion.i18n.UiText
 import app.absentmotion.i18n.txt
 import app.absentmotion.platform.Context
 import app.absentmotion.platform.Uri
+import app.absentmotion.compat.AepImport
 import app.absentmotion.compat.EffectMigration
 import app.absentmotion.compat.FlaPart
 import app.absentmotion.compat.LottieError
@@ -124,6 +125,8 @@ data class ImportLimits(
     val sceneText: Int = 32 shl 20,
 )
 
+internal val MaxAep = 32L shl 20
+
 class Importer(
     private val store: ProjectStore,
     private val exists: (String) -> Boolean = { true },
@@ -144,8 +147,9 @@ class Importer(
         onProgress(0.05f)
         fun stream() = open() ?: throw ImportFailed(txt(R.string.library_err_no_data))
         val head = stream().use { it.readAtMost(4096) }
-        val timeline = if (isPsdHeader(head)) null else timelineKind(head, fileName)
-        if (isPsdHeader(head)) fromPsd(::stream, fileName, onProgress)
+        val tag = head.toString(Charsets.ISO_8859_1)
+        if (head.size >= 12 && (tag.startsWith("RIFX") || tag.startsWith("RIFF")) && tag.regionMatches(8, "Egg!", 0, 4)) fromAep(::stream)
+        else if (isPsdHeader(head)) fromPsd(::stream, fileName, onProgress)
         else if (timeline != null) fromTimeline(timeline, ::stream, fileName, onProgress)
         else if (isLottieHead(head, fileName)) fromLottie(::stream, fileName, onProgress)
         else if (head.size >= 2 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()) fromPackage(::stream, onProgress)
@@ -158,6 +162,9 @@ class Importer(
             val text = stream().use { readText(it, if (own) OwnXml else MaxXml) }.removePrefix("\uFEFF")
             if (text.startsWith("PROXY-CS5")) throw ImportFailed(txt(R.string.fla_err_xfl_alone))
             if (!text.trimStart().startsWith("<")) throw ImportFailed(txt(R.string.library_err_unsupported_type))
+            val afterEffects = text.contains("<AfterEffectsProject") || (text.contains("<Compositions") && text.contains("Composition"))
+            if (afterEffects) fromAepX(text)
+            else {
             onProgress(0.35f)
             val checked = check(text, own)
             onProgress(0.65f)
@@ -209,6 +216,26 @@ class Importer(
             throw t
         }
     }
+
+    /** After Effects projects: the reader ports comps, layers, transforms, keyframes, text, solids and precomps. */
+    private fun fromAep(open: () -> InputStream): List<ImportReport> {
+        val id = store.newId()
+        val bytes = open().use { it.readAtMost(MaxAep.toInt()) }
+        val comps = AepImport.read(bytes)
+        if (comps.isEmpty()) throw ImportFailed(txt(R.string.aep_unreadable))
+        return comps.map { comp -> add(store.newId(), comp, emptyMap(), aepSections()) }
+    }
+
+    private fun fromAepX(text: String): List<ImportReport> {
+        val id = store.newId()
+        val comps = AepImport.readX(text)
+        if (comps.isEmpty()) throw ImportFailed(txt(R.string.aep_unreadable))
+        return comps.map { comp -> add(store.newId(), comp, emptyMap(), aepSections()) }
+    }
+
+    private fun aepSections(): List<Pair<UiText, List<UiText>>> = listOf(
+        txt(R.string.library_report_cannot_run) to listOf(txt(R.string.aep_report_effects)),
+    )
 
     private fun fromPsd(open: () -> InputStream, fileName: String?, onProgress: (Float) -> Unit): List<ImportReport> {
         val id = store.newId()
