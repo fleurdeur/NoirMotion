@@ -208,7 +208,7 @@ class EffectMigration(
     }
 
     /** Stable, punctuation-insensitive property matching for exporter name variants. */
-    private fun matchName(value: String): String = value.lowercase().filter { it.isLetterOrDigit }
+    private fun matchName(value: String): String = value.lowercase().filter { it.isLetterOrDigit() }
 
     /** Swaps one imported effect for a chosen one, keeping every property value, keyframe, and easing. */
     private fun remap(effect: XmlNode, definition: EffectDefinition): XmlNode {
