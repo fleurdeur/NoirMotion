@@ -102,7 +102,6 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.content.pm.PackageManager
 import androidx.compose.material3.Slider
-import app.absentmotion.platform.ActivityResultContracts
 import app.absentmotion.platform.rememberLauncherForActivityResult
 import app.absentmotion.recorder.ScreenRecorderHolder
 import app.absentmotion.recorder.ScreenRecorderService
@@ -427,7 +426,7 @@ internal fun ScreenRecorderRows(settings: AppSettings) {
         val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager ?: return null
         return manager.createScreenCaptureIntent()
     }
-    val projectionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    val projectionLauncher = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
         val activity = context as? Activity ?: return@rememberLauncherForActivityResult
         val data = result.data
         if (result.resultCode != Activity.RESULT_OK || data == null) {

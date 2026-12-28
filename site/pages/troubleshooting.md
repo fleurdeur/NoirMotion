@@ -87,7 +87,7 @@ The project uses a font that is not on this phone. Open the project and tap **Do
 
 **Can I open projects from other editors?** Some. See [Projects, backup and import](@projects).
 
-**Is there a computer version?** Yes, from version 5.0, for Mac, Windows and Linux computers. The phone app still comes first. See [NoirMotion on your computer](@requirements#NoirMotion-on-your-computer).
+**Is there a computer version?** Yes, from version 5.0, for Mac, Windows and Linux computers. The phone app still comes first. See [NoirMotion on your computer](@requirements#noirmotion-on-your-computer).
 
 **Which languages are there?** The app has 31 languages. The list is in [Settings](@settings#language), where you also change the language.
 

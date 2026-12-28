@@ -683,7 +683,7 @@ The app refuses a logo that breaks these rules ("The tool's logo.svg isn't a pla
 ## Testing your tool
 
 **NoirMotion Tester** is the latest NoirMotion with tool verification off, for Android, Mac and Windows. Download it from
-[NoirMotion-Testing](https://github.com/Comett1225/NoirMotion-Testing/releases). It is a separate app next to
+[NoirMotion-Testing](https://github.com/fleurdeur/NoirMotion-Testing/releases). It is a separate app next to
 NoirMotion, with its own projects and settings. Then:
 
 - Home › Tools › Added tools has **Add from file**. Pick your `.amtool`; the app shows its permissions as people will see them,

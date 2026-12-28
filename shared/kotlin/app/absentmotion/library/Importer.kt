@@ -148,11 +148,11 @@ class Importer(
         fun stream() = open() ?: throw ImportFailed(txt(R.string.library_err_no_data))
         val head = stream().use { it.readAtMost(4096) }
         val tag = head.toString(Charsets.ISO_8859_1)
-        if (head.size >= 12 && (tag.startsWith("RIFX") || tag.startsWith("RIFF")) && tag.regionMatches(8, "Egg!", 0, 4)) fromAep(::stream)
-        else if (isPsdHeader(head)) fromPsd(::stream, fileName, onProgress)
-        else if (timeline != null) fromTimeline(timeline, ::stream, fileName, onProgress)
-        else if (isLottieHead(head, fileName)) fromLottie(::stream, fileName, onProgress)
-        else if (head.size >= 2 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()) fromPackage(::stream, onProgress)
+        if (head.size >= 12 && (tag.startsWith("RIFX") || tag.startsWith("RIFF")) && tag.regionMatches(8, "Egg!", 0, 4)) return fromAep(::stream)
+        else if (isPsdHeader(head)) return fromPsd(::stream, fileName, onProgress)
+        else if (timeline != null) return fromTimeline(timeline, ::stream, fileName, onProgress)
+        else if (isLottieHead(head, fileName)) return fromLottie(::stream, fileName, onProgress)
+        else if (head.size >= 2 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte()) return fromPackage(::stream, onProgress)
         else if (head.size >= 4 && head.copyOf(4).contentEquals(byteArrayOf(0xD0.toByte(), 0xCF.toByte(), 0x11, 0xE0.toByte()))) throw ImportFailed(txt(R.string.fla_err_old))
         else {
             if (isModel(head)) throw ImportFailed(txt(R.string.library_err_is_model))

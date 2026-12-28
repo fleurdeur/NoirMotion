@@ -2,22 +2,23 @@
   <img src="docs/logo.png" alt="NoirMotion" width="128" height="128">
 </p>
 
-# Noir Motion
+# NoirMotion
 
 <p align="center">
-  <a href="https://github.com/Comett1225/NoirMotion/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Comett1225/NoirMotion?label=latest%20version&style=for-the-badge&color=f07850"></a>
-  <a href="https://github.com/Comett1225/NoirMotion/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Comett1225/NoirMotion/total?label=downloads&style=for-the-badge&color=2b2b33"></a>
+  <a href="https://github.com/fleurdeur/NoirMotion/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/fleurdeur/NoirMotion?label=latest%20version&style=for-the-badge&color=f07850"></a>
+  <a href="https://github.com/fleurdeur/NoirMotion/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/fleurdeur/NoirMotion/total?label=downloads&style=for-the-badge&color=2b2b33"></a>
+  <a href="https://fleurdeur.github.io/NoirMotion/"><img alt="Website" src="https://img.shields.io/badge/Website-fleurdeur.github.io/NoirMotion-2b2b33?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-2b2b33?style=for-the-badge"></a>
   <a href="#requirements"><img alt="Android 8 and newer" src="https://img.shields.io/badge/Android-8%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white"></a>
 </p>
 <p align="center">
-  <a href="https://NoirMotion.com/"><img alt="Download for your phone" src="https://img.shields.io/badge/Download-for%20your%20phone-f07850?style=for-the-badge"></a>
-  <a href="https://NoirMotion.com/roadmap.html"><img alt="Roadmap" src="https://img.shields.io/badge/Roadmap-what%27s%20next-7b61ff?style=for-the-badge"></a>
-  <a href="https://NoirMotion.com/guide.html"><img alt="Guide and docs" src="https://img.shields.io/badge/Guide-and%20docs-2b2b33?style=for-the-badge"></a>
+  <a href="https://fleurdeur.github.io/NoirMotion/"><img alt="Download for your phone" src="https://img.shields.io/badge/Download-for%20your%20phone-f07850?style=for-the-badge"></a>
+  <a href="https://fleurdeur.github.io/NoirMotion/roadmap.html"><img alt="Roadmap" src="https://img.shields.io/badge/Roadmap-what%27s%20next-7b61ff?style=for-the-badge"></a>
+  <a href="https://fleurdeur.github.io/NoirMotion/guide.html"><img alt="Guide and docs" src="https://img.shields.io/badge/Guide-and%20docs-2b2b33?style=for-the-badge"></a>
   <a href="https://forms.gle/6bY8KBPMKc2iUypV6"><img alt="Report a bug" src="https://img.shields.io/badge/Report-a%20bug-2b2b33?style=for-the-badge"></a>
   <a href="https://forms.gle/5ZohVpB2eBPvzhu4A"><img alt="Suggest a feature" src="https://img.shields.io/badge/Suggest-a%20feature-2b2b33?style=for-the-badge"></a>
-  <a href="https://NoirMotion.com/effects/index.html"><img alt="All effects" src="https://img.shields.io/badge/All-effects-2b2b33?style=for-the-badge"></a>
-  <a href="https://github.com/Comett1225/NoirMotion/releases"><img alt="All versions" src="https://img.shields.io/badge/All-versions-2b2b33?style=for-the-badge"></a>
+  <a href="https://fleurdeur.github.io/NoirMotion/effects/index.html"><img alt="All effects" src="https://img.shields.io/badge/All-effects-2b2b33?style=for-the-badge"></a>
+  <a href="https://github.com/fleurdeur/NoirMotion/releases"><img alt="All versions" src="https://img.shields.io/badge/All-versions-2b2b33?style=for-the-badge"></a>
 </p>
 <p align="center">
   <a href="https://discord.gg/xXEHj8Sx8X"><img alt="Join the Discord" src="https://img.shields.io/badge/Discord-Join%20the%20NoirMotion%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
@@ -55,7 +56,7 @@ Any value (position, size, rotation, 3D tilt, skew, opacity, colour, shape and e
 <details>
 <summary><strong>More than 260 effects</strong></summary>
 
-Colour, blur, distort, stylize, noise, keying, Move (Auto-Shake, Oscillate, Swing, Spin, Random Displacement, Random Jitter, Pulse, Echo, Offset, Move Along Path, true motion blur, Parenting Helper, Scale Assist), Repeat (linear, radial, grid, along a path, scatter, with a delay and random variation per copy), 3D objects (cube, sphere, torus, prisms, raster extrude and more), Text (typewriter reveal, per-letter transforms, shaking letters, talking blips, font weight, scramble, count up, timecode), ASCII art, Copy Background (an adjustment layer), VHS, Datamosh, Glass, Displacement Map, **2D Bones** (bend a picture like a puppet), **Audio React** and **Audio Spectrum** (effects that follow the sound) and many more, with animated previews, presets and a "New" category. More effects come in packs from **More Effects** and the **Community**, made by creators and signed by NoirMotion. [Check out all the effects](https://NoirMotion.com/effects/index.html).
+Colour, blur, distort, stylize, noise, keying, Move (Auto-Shake, Oscillate, Swing, Spin, Random Displacement, Random Jitter, Pulse, Echo, Offset, Move Along Path, true motion blur, Parenting Helper, Scale Assist), Repeat (linear, radial, grid, along a path, scatter, with a delay and random variation per copy), 3D objects (cube, sphere, torus, prisms, raster extrude and more), Text (typewriter reveal, per-letter transforms, shaking letters, talking blips, font weight, scramble, count up, timecode), ASCII art, Copy Background (an adjustment layer), VHS, Datamosh, Glass, Displacement Map, **2D Bones** (bend a picture like a puppet), **Audio React** and **Audio Spectrum** (effects that follow the sound) and many more, with animated previews, presets and a "New" category. More effects come in packs from **More Effects** and the **Community**, made by creators and signed by NoirMotion. [Check out all the effects](https://fleurdeur.github.io/NoirMotion/effects/index.html).
 
 </details>
 
@@ -258,7 +259,7 @@ On another chip or an older system, build it from source ([`docs/BUILD.md`](docs
 
 ## Roadmap
 
-[Go here for the full roadmap.](https://NoirMotion.com/roadmap.html)
+[Go here for the full roadmap.](https://fleurdeur.github.io/NoirMotion/roadmap.html)
 
 - **Later:** more physics effects, a pre-render that updates itself after changes, and a documented Tools API.
 
@@ -271,7 +272,7 @@ There will be weekly updates at minimum, whether it's bug patches, improvement t
 NoirMotion is a young project. Please know these before you rely on it:
 
 - **Some Alight Motion effects are still missing.** - Please if you're able to, make sure to make an issue for anything that isn't implemented correctly or is broken. If you can't or don't want to use GitHub issues, use the [bug report form](https://forms.gle/6bY8KBPMKc2iUypV6) instead.
-- **It's a new project, so it needs lots of feedback.** Tell us what breaks, what is confusing and what is missing: [GitHub issues](https://github.com/Comett1225/NoirMotion/issues), the [bug report form](https://forms.gle/6bY8KBPMKc2iUypV6) or the [feature request form](https://forms.gle/5ZohVpB2eBPvzhu4A). Check the [roadmap](https://NoirMotion.com/roadmap.html) before suggesting something, it might already be planned.
+- **It's a new project, so it needs lots of feedback.** Tell us what breaks, what is confusing and what is missing: [GitHub issues](https://github.com/fleurdeur/NoirMotion/issues), the [bug report form](https://forms.gle/6bY8KBPMKc2iUypV6) or the [feature request form](https://forms.gle/5ZohVpB2eBPvzhu4A). Check the [roadmap](https://fleurdeur.github.io/NoirMotion/roadmap.html) before suggesting something, it might already be planned.
 
 ## Why?
 
@@ -303,10 +304,10 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
   (`-windows-x64-setup.exe`). Files made by other projects that ship inside the app are not signed with this certificate:
   the Java runtime's files are signed by JetBrains and Microsoft, and Skiko's `skiko-windows-x64.dll` (JetBrains) comes
   unsigned from its project.
-- **Committers and reviewers:** the [repository](https://github.com/Comett1225/NoirMotion) owner. Changes from anyone else
+- **Committers and reviewers:** the [repository](https://github.com/fleurdeur/NoirMotion) owner. Changes from anyone else
   come as pull requests and are reviewed by the owner before they are merged.
 - **Approvers:** the repository owner approves every release signing request by hand.
-- **Privacy:** see the [privacy policy](PRIVACY.md) and the [code signing page](https://NoirMotion.com/code-signing.html).
+- **Privacy:** see the [privacy policy](PRIVACY.md) and the [code signing page](https://fleurdeur.github.io/NoirMotion/code-signing.html).
 
 ## Contributing and security
 

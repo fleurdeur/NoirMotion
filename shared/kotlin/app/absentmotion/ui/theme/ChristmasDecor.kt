@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.quadraticTo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -77,10 +76,11 @@ private class Flakes(floats: FloatArray) {
 fun ChristmasOverlay(snow: Boolean, playing: () -> Boolean, timeMs: () -> Int, modifier: Modifier = Modifier) {
     if (!Am.palette.christmas) return
     val density = LocalDensity.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val reduced = remember {
         runCatching {
             Settings.Global.getFloat(
-                androidx.compose.ui.platform.LocalContext.current.contentResolver,
+                context.contentResolver,
                 Settings.Global.ANIMATOR_DURATION_SCALE,
                 1f,
             )
@@ -102,7 +102,7 @@ fun ChristmasOverlay(snow: Boolean, playing: () -> Boolean, timeMs: () -> Int, m
         clock[2] = nowMs.toFloat()
         clock[0] += dt * 60f * boost
         val t = clock[0]
-        val topInset = with(density) { WindowInsets.statusBars.asPaddingValues().calculateTopPadding().toPx() }
+        val topInset = 24f
         drawGarland(t, topInset)
         if (snow) drawSnow(t, flakes, size)
     }
