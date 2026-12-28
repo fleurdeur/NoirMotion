@@ -3926,4 +3926,29 @@
         <item quantity="few">Se vor adăuga %1$s efecte</item>
         <item quantity="other">Se vor adăuga %1$s de efecte</item>
     </plurals>
+    <string name="aep_unreadable">This After Effects project could not be read.</string>
+    <string name="aep_report_effects">Some After Effects effects are not yet supported and will not appear.</string>
+    <string name="settings_recorder_resolution">Recording resolution</string>
+    <string name="settings_recorder_1080p">1080p</string>
+    <string name="settings_recorder_720p">720p</string>
+    <string name="settings_recorder_480p">480p</string>
+    <string name="settings_recorder_1440p">1440p</string>
+    <string name="settings_recorder_native">Native</string>
+    <string name="settings_recorder_fps">Frame rate</string>
+    <string name="settings_recorder_30fps">30 fps</string>
+    <string name="settings_recorder_24fps">24 fps</string>
+    <string name="settings_recorder_60fps">60 fps</string>
+    <string name="settings_recorder_bitrate">Video bitrate</string>
+    <string name="settings_recorder_bitrate_value">%1$d Mbps</string>
+    <string name="settings_recorder_audio">Record microphone</string>
+    <string name="settings_recorder_start">Start recording</string>
+    <string name="settings_recorder_stop">Stop recording</string>
+    <string name="settings_recorder_recording">Recording…</string>
+    <string name="settings_recorder_mic_needed">Microphone permission is needed to record audio. Allow it or turn audio off.</string>
+    <string name="settings_recorder_cancelled">Screen recording was cancelled.</string>
+    <string name="settings_recorder_saved">Saved to Movies/NoirMotion</string>
+    <string name="theme_christmas">Christmas</string>
+    <string name="theme_ios">iOS</string>
+    <string name="theme_snowfall">Snowfall</string>
+    <string name="settings_show_touches">Show touches</string>
 </resources>
