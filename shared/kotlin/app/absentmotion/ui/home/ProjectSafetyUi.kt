@@ -379,7 +379,7 @@ internal fun ClosedDialog(
     var reporting by remember { mutableStateOf(false) }
     if (reporting && crash != null) CrashReportDialog(crash) { reporting = false }
     if (adaptiveWindowIsWide()) {
-        SafetyNotice(stringResource(R.string.absentmotion_closed_unexpectedly), { if (!recovering) onClose() }, body = {
+        SafetyNotice(stringResource(R.string.noirmotion_closed_unexpectedly), { if (!recovering) onClose() }, body = {
             if (crash != null) Text(closedText(crash.time, locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).text() + " " + stringResource(crash.reason.sentence), color = Am.Navy)
             OutdatedHint(outdated, Modifier.padding(top = 8.dp))
             if (recoveryTitle != null) Text(
@@ -396,7 +396,7 @@ internal fun ClosedDialog(
     }
     AppDialog(
         onDismissRequest = { if (!recovering) onClose() },
-        title = { Text(stringResource(R.string.absentmotion_closed_unexpectedly), color = Am.Navy) },
+        title = { Text(stringResource(R.string.noirmotion_closed_unexpectedly), color = Am.Navy) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (crash != null) Text(closedText(crash.time, locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).text() + " " + stringResource(crash.reason.sentence), color = Am.Navy)

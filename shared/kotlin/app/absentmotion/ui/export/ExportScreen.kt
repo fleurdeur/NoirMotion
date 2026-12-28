@@ -1140,7 +1140,7 @@ internal fun BoxScope.RunningPanel(p: Phase.Running, heat: ThermalLevel, note: U
         AccentPill(stringResource(R.string.cancel), primary = false, onClick = onCancel)
     }
     Text(
-        stringResource(if (p.kind in BackgroundKinds) R.string.export_running_leave else R.string.keep_absentmotion_open_and_your_screen),
+        stringResource(if (p.kind in BackgroundKinds) R.string.export_running_leave else R.string.keep_noirmotion_open_and_your_screen),
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 30.dp, vertical = 30.dp),
         color = Am.OnScrim, fontSize = 12.sp, textAlign = TextAlign.Center,
     )

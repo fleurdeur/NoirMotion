@@ -816,7 +816,7 @@ private fun DeskContent(app: DeskAppState, scale: Float) {
 @Composable
 private fun DeskRecovery(offer: RecoveryOffer, answer: (restore: Boolean) -> Unit, later: () -> Unit) {
     DeskModal(later, 480.dp, dismissOnScrim = false) {
-        Text(stringResource(R.string.absentmotion_closed_unexpectedly), Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), color = Am.Navy, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Text(stringResource(R.string.noirmotion_closed_unexpectedly), Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), color = Am.Navy, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         Text(
             stringResource(R.string.safety_recovery_body, offer.title.ifBlank { stringResource(R.string.recovery_your_project) }),
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 8.dp), color = Am.HomeInk, fontSize = 14.sp, lineHeight = 20.sp,

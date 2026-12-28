@@ -88,7 +88,7 @@
     <string name="export_save_gif">Salvează GIF</string>
     <string name="export_save_image">Salvează imaginea</string>
     <string name="export_saving">Se salvează…</string>
-    <string name="keep_NoirMotion_open_and_your_screen">Ține NoirMotion deschis și ecranul aprins până se termină exportul.</string>
+    <string name="keep_noirmotion_open_and_your_screen">Ține NoirMotion deschis și ecranul aprins până se termină exportul.</string>
     <string name="gif">GIF</string>
     <string name="export">Exportă</string>
     <string name="also_keep_a_copy_as_a">Păstrează și o copie ca Șablon</string>
@@ -142,7 +142,7 @@
     <string name="could_not_open_this_project">Nu am putut deschide acest proiect</string>
     <string name="restore">Restaurează</string>
     <string name="discard">Renunță</string>
-    <string name="NoirMotion_closed_unexpectedly">NoirMotion s-a închis neașteptat</string>
+    <string name="noirmotion_closed_unexpectedly">NoirMotion s-a închis neașteptat</string>
     <string name="restore_this_version">Restaurezi versiunea?</string>
     <string name="no_earlier_versions_yet_a_version">Încă nu există versiuni anterioare. Se păstrează o versiune la fiecare deschidere sau închidere a proiectului și la fiecare două minute cât editezi.</string>
     <string name="still_working">Încă lucrează…</string>

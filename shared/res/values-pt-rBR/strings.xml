@@ -88,7 +88,7 @@
     <string name="export_save_gif">Salvar GIF</string>
     <string name="export_save_image">Salvar imagem</string>
     <string name="export_saving">Salvando…</string>
-    <string name="keep_NoirMotion_open_and_your_screen">Mantenha o NoirMotion aberto e a tela ligada até a exportação terminar.</string>
+    <string name="keep_noirmotion_open_and_your_screen">Mantenha o NoirMotion aberto e a tela ligada até a exportação terminar.</string>
     <string name="gif">GIF</string>
     <string name="export">Exportar</string>
     <string name="also_keep_a_copy_as_a">Também manter uma cópia como modelo</string>
@@ -142,7 +142,7 @@
     <string name="could_not_open_this_project">Não foi possível abrir este projeto</string>
     <string name="restore">Restaurar</string>
     <string name="discard">Descartar</string>
-    <string name="NoirMotion_closed_unexpectedly">O NoirMotion foi fechado inesperadamente</string>
+    <string name="noirmotion_closed_unexpectedly">O NoirMotion foi fechado inesperadamente</string>
     <string name="restore_this_version">Restaurar esta versão?</string>
     <string name="no_earlier_versions_yet_a_version">Ainda não há versões anteriores. Uma versão é mantida sempre que o projeto é aberto ou fechado e a cada dois minutos enquanto você edita.</string>
     <string name="still_working">Ainda processando…</string>

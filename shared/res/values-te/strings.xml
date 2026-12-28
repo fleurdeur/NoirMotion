@@ -88,7 +88,7 @@
     <string name="export_save_gif">GIF సేవ్</string>
     <string name="export_save_image">ఇమేజ్ సేవ్ చేయి</string>
     <string name="export_saving">సేవ్ అవుతోంది…</string>
-    <string name="keep_NoirMotion_open_and_your_screen">ఎక్స్‌పోర్ట్ పూర్తయ్యే వరకు NoirMotionని తెరిచి, స్క్రీన్‌ను ఆన్‌లో ఉంచండి.</string>
+    <string name="keep_noirmotion_open_and_your_screen">ఎక్స్‌పోర్ట్ పూర్తయ్యే వరకు NoirMotionని తెరిచి, స్క్రీన్‌ను ఆన్‌లో ఉంచండి.</string>
     <string name="gif">GIF</string>
     <string name="export">ఎక్స్‌పోర్ట్</string>
     <string name="also_keep_a_copy_as_a">టెంప్లేట్‌గా కూడా ఒక కాపీ ఉంచు</string>
@@ -142,7 +142,7 @@
     <string name="could_not_open_this_project">ఈ ప్రాజెక్ట్‌ను తెరవలేకపోయాం</string>
     <string name="restore">పునరుద్ధరించు</string>
     <string name="discard">వదిలేయి</string>
-    <string name="NoirMotion_closed_unexpectedly">NoirMotion అనుకోకుండా మూసుకుపోయింది</string>
+    <string name="noirmotion_closed_unexpectedly">NoirMotion అనుకోకుండా మూసుకుపోయింది</string>
     <string name="restore_this_version">ఈ వెర్షన్ తేవాలా?</string>
     <string name="no_earlier_versions_yet_a_version">ఇంకా పాత వెర్షన్‌లు లేవు. ప్రాజెక్ట్ తెరిచిన లేదా మూసిన ప్రతిసారీ, ఎడిట్ చేస్తున్నప్పుడు ప్రతి రెండు నిమిషాలకూ ఒక వెర్షన్ ఉంచబడుతుంది.</string>
     <string name="still_working">పని జరుగుతోంది…</string>
