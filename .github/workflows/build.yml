@@ -199,7 +199,7 @@ jobs:
 
   verify:
     runs-on: ubuntu-latest
-      DEBIAN_FRONTEND: noninteractive
+    env:
       ANDROID_HOME: /opt/android-sdk
       ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
     steps:
