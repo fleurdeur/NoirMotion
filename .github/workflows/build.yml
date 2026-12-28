@@ -180,8 +180,22 @@ jobs:
           python3 tools/api_floor.py --abi x86_64 android/build/outputs/apk/foss/release/*.apk
           python3 tools/api_floor.py --abi x86_64 --min 26 android/build/outputs/apk/compat/release/*.apk
 
-  verify:
+  release:
+    needs: [foss-apk, compat-apk, x86_64-apk]
+    if: ${{ !inputs.diagnostic && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: artifacts
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" artifacts/**/* --title "${{ github.ref_name }}" --generate-notes
     timeout-minutes: 60
     container: debian:trixie
     env:
