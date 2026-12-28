@@ -61,6 +61,40 @@ class AppSettings(internal val context: Context) {
     private var accentState by mutableStateOf(prefs.getString("accent", null)?.toLongOrNull(16)?.toInt())
     private var uiFontState by mutableStateOf(prefs.getString("uiFont", null))
     private var allowLandscapeState by mutableStateOf(prefs.getBoolean("allowLandscape", false))
+    private var christmasSnowState by mutableStateOf(prefs.getBoolean("christmasSnow", true))
+    private var showTouchesState by mutableStateOf(prefs.getBoolean("showTouches", false))
+
+    /** Snowfall behind the home screen; only meaningful in the Christmas theme. */
+    var christmasSnow: Boolean
+        get() = christmasSnowState
+        set(value) { christmasSnowState = value; prefs.edit().putBoolean("christmasSnow", value).apply() }
+
+    /** Draw a ring for every finger (Aurea-style "show touches"). */
+    var showTouches: Boolean
+        get() = showTouchesState
+        set(value) { showTouchesState = value; prefs.edit().putBoolean("showTouches", value).apply() }
+
+    // Screen recorder (Settings > Editor): 0 = native size, else the short
+    // side in pixels (480/720/1080/1440).
+    private var recorderResolutionState by mutableIntStateOf(prefs.getInt("recorderResolution", 720))
+    var recorderResolution: Int
+        get() = recorderResolutionState
+        set(value) { recorderResolutionState = value; prefs.edit().putInt("recorderResolution", value).apply() }
+
+    private var recorderFpsState by mutableIntStateOf(prefs.getInt("recorderFps", 30))
+    var recorderFps: Int
+        get() = recorderFpsState
+        set(value) { recorderFpsState = value.coerceIn(1, 120); prefs.edit().putInt("recorderFps", recorderFpsState).apply() }
+
+    private var recorderBitrateState by mutableIntStateOf(prefs.getInt("recorderBitrateMbps", 8))
+    var recorderBitrateMbps: Int
+        get() = recorderBitrateState
+        set(value) { recorderBitrateState = value.coerceIn(1, 25); prefs.edit().putInt("recorderBitrateMbps", recorderBitrateState).apply() }
+
+    private var recorderAudioState by mutableStateOf(prefs.getBoolean("recorderAudio", false))
+    var recorderAudio: Boolean
+        get() = recorderAudioState
+        set(value) { recorderAudioState = value; prefs.edit().putBoolean("recorderAudio", value).apply() }
 
     private fun show(palette: app.absentmotion.ui.theme.Palette) = androidx.compose.runtime.snapshots.Snapshot.global { Am.palette = palette }
 
@@ -615,6 +649,8 @@ class AppSettings(internal val context: Context) {
         "Daylight" -> txt(R.string.theme_daylight)
         "LightGreen" -> txt(R.string.theme_light_green)
         "Dark" -> txt(R.string.theme_dark)
+        "Christmas" -> txt(R.string.theme_christmas)
+        "ios" -> txt(R.string.theme_ios)
         else -> txt(R.string.theme_light)
     }
 

@@ -53,6 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
+import kotlin.math.roundToInt
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -95,6 +96,17 @@ import app.absentmotion.ui.editor.panels.ThinSwitch
 import app.absentmotion.R
 import app.absentmotion.i18n.currentLanguage
 import app.absentmotion.ui.onboarding.LanguageDialog
+import android.app.Activity
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.content.pm.PackageManager
+import androidx.compose.material3.Slider
+import app.absentmotion.platform.ActivityResultContracts
+import app.absentmotion.platform.rememberLauncherForActivityResult
+import app.absentmotion.recorder.ScreenRecorderHolder
+import app.absentmotion.recorder.ScreenRecorderService
+import app.absentmotion.recorder.ScreenRecorderState
 import androidx.compose.ui.res.stringResource
 
 internal val LocalSettingsBubble = androidx.compose.runtime.compositionLocalOf { false }
@@ -334,6 +346,8 @@ internal fun EditorRows(settings: AppSettings) {
     EditorBehaviorRows(settings)
     Divider(10.dp)
     EditorEmojiRow(settings)
+    Divider(10.dp)
+    ScreenRecorderRows(settings)
 }
 
 @Composable
@@ -355,6 +369,8 @@ internal fun EditorBehaviorRows(settings: AppSettings) {
     SwitchRow(stringResource(R.string.settings_transition_in_preview), settings.transitionInPreview, enabled = true) { settings.transitionInPreview = it }
     Divider(16.dp)
     SwitchRow(stringResource(R.string.settings_packs_in_categories), settings.packsInCategories, enabled = true) { settings.packsInCategories = it }
+    Divider(16.dp)
+    SwitchRow(stringResource(R.string.settings_show_touches), settings.showTouches, enabled = true) { settings.showTouches = it }
     if (DESK && app.absentmotion.platform.PlatformFeatures.dragPastEdge) {
         Divider(16.dp)
         SwitchRow(stringResource(R.string.settings_drag_past_edge), settings.dragPastEdge, enabled = true) { settings.dragPastEdge = it }
@@ -363,6 +379,148 @@ internal fun EditorBehaviorRows(settings: AppSettings) {
         Divider(16.dp)
         SwitchRow(stringResource(R.string.settings_discord_status), settings.discordStatus, enabled = true) { settings.discordStatus = it }
     }
+}
+
+@Composable
+internal fun ScreenRecorderRows(settings: AppSettings) {
+    if (DESK) {
+        val context = LocalContext.current
+        val recording by app.absentmotion.recorder.DesktopScreenRecorder.recording.collectAsState()
+        val savedMessage by app.absentmotion.recorder.DesktopScreenRecorder.message.collectAsState()
+        Text(
+            stringResource(R.string.settings_recorder_resolution),
+            Modifier.padding(horizontal = 15.dp, vertical = 6.dp), color = Am.HomeInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+        )
+        Box(
+            Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 15.dp, vertical = 2.dp)
+                .clip(RoundedCornerShape(50))
+                .background(if (recording) Color(0xFFE5484D) else Am.Accent)
+                .clickable {
+                    if (recording) app.absentmotion.recorder.DesktopScreenRecorder.stop()
+                    else app.absentmotion.recorder.DesktopScreenRecorder.start(context)
+                },
+            Alignment.Center,
+        ) {
+            Text(
+                stringResource(if (recording) R.string.settings_recorder_stop else R.string.settings_recorder_start),
+                color = if (recording) Color.White else Am.OnAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            )
+        }
+        if (recording) {
+            Text(
+                stringResource(R.string.settings_recorder_recording),
+                Modifier.padding(horizontal = 15.dp, vertical = 6.dp), color = Color(0xFFE5484D), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            )
+        } else if (!savedMessage.isNullOrBlank()) {
+            Text(
+                savedMessage ?: "",
+                Modifier.padding(horizontal = 15.dp, vertical = 6.dp), color = Am.HomeMid, fontSize = 12.sp,
+            )
+        }
+        Divider(10.dp)
+        return
+    }
+    val context = LocalContext.current
+    val recording by ScreenRecorderState.recording.collectAsState()
+    val savedMessage by ScreenRecorderState.message.collectAsState()
+    fun consentIntent(): Intent? {
+        val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager ?: return null
+        return manager.createScreenCaptureIntent()
+    }
+    val projectionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val activity = context as? Activity ?: return@rememberLauncherForActivityResult
+        val data = result.data
+        if (result.resultCode != Activity.RESULT_OK || data == null) {
+            Toast.makeText(context, context.getString(R.string.settings_recorder_cancelled), Toast.LENGTH_SHORT).show()
+            return@rememberLauncherForActivityResult
+        }
+        ScreenRecorderHolder.resultCode = result.resultCode
+        ScreenRecorderHolder.consentData = Intent(data)
+        val frame = android.graphics.Rect()
+        activity.window.decorView.getWindowVisibleDisplayFrame(frame)
+        ScreenRecorderHolder.contentWidth = frame.width().coerceAtLeast(1)
+        ScreenRecorderHolder.contentHeight = frame.height().coerceAtLeast(1)
+        ScreenRecorderHolder.densityDpi = activity.resources.displayMetrics.densityDpi
+        activity.startActivity(android.content.Intent(activity, app.absentmotion.recorder.RecorderCountdownActivity::class.java))
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        if (settings.recorderAudio && grants[android.Manifest.permission.RECORD_AUDIO] != true) {
+            Toast.makeText(context, context.getString(R.string.settings_recorder_mic_needed), Toast.LENGTH_LONG).show()
+        } else {
+            consentIntent()?.let { projectionLauncher.launch(it) }
+        }
+    }
+    fun startRecording() {
+        val activity = context as? Activity ?: return
+        val missing = buildList {
+            if (settings.recorderAudio) add(android.Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= 33) add(android.Manifest.permission.POST_NOTIFICATIONS)
+        }.filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) {
+            consentIntent()?.let { projectionLauncher.launch(it) }
+        } else {
+            permissionLauncher.launch(missing.toTypedArray())
+        }
+    }
+    Divider(10.dp)
+    Text(
+        stringResource(R.string.settings_recorder_start),
+        Modifier.padding(horizontal = 15.dp, vertical = 2.dp), color = Am.HomeInk,
+        fontSize = if (DESK) 14.sp else 12.sp, fontWeight = FontWeight.Bold,
+    )
+    val resTiers = listOf(1080, 720, 480, 1440, 0)
+    val resLabels = listOf(R.string.settings_recorder_1080p, R.string.settings_recorder_720p, R.string.settings_recorder_480p, R.string.settings_recorder_1440p, R.string.settings_recorder_native)
+    ChoicesBlock(R.string.settings_recorder_resolution) {
+        Choices(resLabels, resTiers.indexOf(settings.recorderResolution).takeIf { it >= 0 } ?: 0) { settings.recorderResolution = resTiers[it] }
+    }
+    val fpsTiers = listOf(30, 24, 60)
+    ChoicesBlock(R.string.settings_recorder_fps) {
+        Choices(listOf(R.string.settings_recorder_30fps, R.string.settings_recorder_24fps, R.string.settings_recorder_60fps), fpsTiers.indexOf(settings.recorderFps).takeIf { it >= 0 } ?: 0) { settings.recorderFps = fpsTiers[it] }
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.settings_recorder_bitrate), Modifier.weight(1f), color = Am.HomeInk,
+            fontSize = if (DESK) 14.sp else 12.sp, fontWeight = FontWeight.Bold,
+        )
+        Text(
+            stringResource(R.string.settings_recorder_bitrate_value, settings.recorderBitrateMbps),
+            color = Am.HomeMid, fontSize = 12.sp,
+        )
+    }
+    Slider(
+        value = settings.recorderBitrateMbps.toFloat().coerceIn(2f, 25f),
+        onValueChange = { settings.recorderBitrateMbps = it.roundToInt() },
+        valueRange = 2f..25f,
+        steps = 22,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+    )
+    SwitchRow(stringResource(R.string.settings_recorder_audio), settings.recorderAudio, enabled = true) { settings.recorderAudio = it }
+    Box(
+        Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 15.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (recording) Color(0xFFE5484D) else Am.Accent)
+            .clickable {
+                if (recording) ScreenRecorderService.stop(context) else startRecording()
+            },
+        Alignment.Center,
+    ) {
+        Text(
+            stringResource(if (recording) R.string.settings_recorder_stop else R.string.settings_recorder_start),
+            color = if (recording) Color.White else Am.OnAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+        )
+    }
+    if (recording) {
+        Text(
+            stringResource(R.string.settings_recorder_recording),
+            Modifier.padding(horizontal = 15.dp, vertical = 6.dp), color = Color(0xFFE5484D), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+        )
+    } else if (!savedMessage.isNullOrBlank()) {
+        Text(
+            savedMessage ?: "",
+            Modifier.padding(horizontal = 15.dp, vertical = 6.dp), color = Am.HomeMid, fontSize = 12.sp,
+        )
+    }
+    Divider(10.dp)
 }
 
 @Composable
@@ -970,6 +1128,7 @@ private fun ThemeRow(settings: AppSettings) {
     }
     if (browsing) ThemesPage(settings, { picker.launch() }) { browsing = false }
     if (making) ThemeMaker(settings) { making = false }
+    if (settings.theme == "Christmas") SwitchRow(stringResource(R.string.theme_snowfall), settings.christmasSnow, enabled = true) { settings.christmasSnow = it }
 }
 
 @Composable

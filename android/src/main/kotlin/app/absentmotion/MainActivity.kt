@@ -218,6 +218,27 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.inAppLanguage())
 
+    /** Feeds the Show Touches overlay before Compose sees the event; never consumes it. */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (::settings.isInitialized && settings.showTouches) {
+            val touches = app.absentmotion.ui.theme.SchnittTouches
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> touches.down(ev.getPointerId(0), ev.getX(0), ev.getY(0))
+                android.view.MotionEvent.ACTION_POINTER_DOWN -> {
+                    val index = ev.actionIndex
+                    touches.down(ev.getPointerId(index), ev.getX(index), ev.getY(index))
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    for (i in 0 until ev.pointerCount) touches.move(ev.getPointerId(i), ev.getX(i), ev.getY(i))
+                }
+                android.view.MotionEvent.ACTION_UP -> touches.up(ev.getPointerId(0))
+                android.view.MotionEvent.ACTION_POINTER_UP -> touches.up(ev.getPointerId(ev.actionIndex))
+                android.view.MotionEvent.ACTION_CANCEL -> touches.clear()
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val started = SystemClock.elapsedRealtime()
         SystemBars.screen(this, !app.absentmotion.platform.systemDark(this))
@@ -237,6 +258,14 @@ class MainActivity : ComponentActivity() {
         app.absentmotion.ui.theme.Themes.device = app.absentmotion.ui.theme.Themes.deviceFor(false, resources.configuration.smallestScreenWidthDp)
         settings = AppSettings(this)
         followScreenSize(resources.configuration)
+        lifecycleScope.launch {
+            app.absentmotion.recorder.ScreenRecorderState.recording.collect { setSystemBarsHidden(it) }
+        }
+        lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                setSystemBarsHidden(app.absentmotion.recorder.ScreenRecorderState.recording.value)
+            }
+        })
         if (BuildConfig.DEBUG) app.absentmotion.platform.DeskDetect.forced = intent.getBooleanExtra("desklayout", false)
         app.absentmotion.platform.DeskDetect.refresh(this)
         templates = TemplateStore(this)
@@ -387,6 +416,12 @@ class MainActivity : ComponentActivity() {
                         if (open.exportOpen) ExportScreen(open.exportScene, open.exportFrame, engine, settings, fromProjectList = false, outdated, group = open.inGroup) { open.exportOpen = false }
                     }
                 }
+                app.absentmotion.ui.theme.ChristmasOverlay(
+                    snow = settings.christmasSnow && open == null && editingTemplate == null && first == null,
+                    playing = { editor?.playing == true },
+                    timeMs = { editor?.timeMs ?: 0 },
+                )
+                if (settings.showTouches) app.absentmotion.ui.theme.SchnittTouchesOverlay()
                 firstPage?.let { page ->
                     app.absentmotion.ui.theme.Presence(open == null && first != null) {
                         Box(Modifier.presence()) {
@@ -530,6 +565,24 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun updateVisible() = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+
+    /**
+     * While the screen recorder runs, the system bars hide (transient by
+     * swipe): the recorder mirrors the whole display, so hidden bars never
+     * enter the recording even on devices that ignore OWN_CONTENT_ONLY.
+     */
+    private fun setSystemBarsHidden(hidden: Boolean) {
+        runCatching {
+            val controller = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            if (hidden) {
+                controller.systemBarsBehavior =
+                    androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            } else {
+                controller.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
 
     private fun receiveAlightLink(intent: Intent) {
         val text = when (intent.action) {
