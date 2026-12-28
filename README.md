@@ -2,7 +2,7 @@
   <img src="docs/logo.png" alt="NoirMotion" width="128" height="128">
 </p>
 
-# NoirMotion
+# Noir Motion
 
 <p align="center">
   <a href="https://github.com/Comett1225/NoirMotion/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Comett1225/NoirMotion?label=latest%20version&style=for-the-badge&color=f07850"></a>
