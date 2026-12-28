@@ -103,6 +103,7 @@ import android.os.Build
 import android.content.pm.PackageManager
 import androidx.compose.material3.Slider
 import app.absentmotion.platform.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import app.absentmotion.recorder.ScreenRecorderHolder
 import app.absentmotion.recorder.ScreenRecorderService
 import app.absentmotion.recorder.ScreenRecorderState

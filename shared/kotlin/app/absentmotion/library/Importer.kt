@@ -533,16 +533,16 @@ class Importer(
     }
 
     companion object {
-        private const val MaxXml = 16 shl 20
-        const val OwnXml = 64 shl 20
-        private const val OwnMark = " am=\"app.absentmotion\""
-        private const val MaxFlaMedia = 256 shl 20
-        private const val MaxTimelineBytes = 32 shl 20
-        private const val MaxLottieBytes = 64 shl 20
-        private const val MaxThumb = 2 shl 20
-        private const val MaxSide = 16384
-        private const val MaxFps = 240
-        private const val MaxHours = 24
+        private val MaxXml = 16 shl 20
+        val OwnXml = 64 shl 20
+        private val OwnMark = " am=\"app.absentmotion\""
+        private val MaxFlaMedia = 256 shl 20
+        private val MaxTimelineBytes = 32 shl 20
+        private val MaxLottieBytes = 64 shl 20
+        private val MaxThumb = 2 shl 20
+        private val MaxSide = 16384
+        private val MaxFps = 240
+        private val MaxHours = 24
 
         internal fun checkScene(root: XmlNode): UiText? {
             val width = root["width"]?.toIntOrNull() ?: 0
