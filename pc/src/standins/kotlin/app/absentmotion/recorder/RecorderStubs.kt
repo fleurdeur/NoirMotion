@@ -23,11 +23,11 @@ import java.awt.image.DataBufferInt
 import java.io.File
 import kotlin.math.roundToInt
 
-/**
- * Desktop stand-ins for the Android screen recorder. Recording itself is
- * Android-only (MediaProjection); the holder/state mirror the real API so
- * shared settings code compiles and simply never records here.
- */
+
+
+
+
+
 object ScreenRecorderHolder {
     @Volatile var consentData: Intent? = null
     @Volatile var resultCode: Int = 0
@@ -51,7 +51,7 @@ class ScreenRecorderService : Service() {
     }
 }
 
-/** Desktop screen recorder: Robot frame capture into the FFamp encoder. */
+
 object DesktopScreenRecorder {
     val recording = MutableStateFlow(false)
     val message = MutableStateFlow<String?>(null)

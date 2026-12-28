@@ -18,12 +18,12 @@ import androidx.compose.ui.unit.dp
 import app.absentmotion.globalState
 import kotlinx.coroutines.isActive
 
-/**
- * "Show touches": a white dot with a thin dark outer ring follows each finger,
- * then fades and expands over 280 ms after release. Touches are fed from
- * `MainActivity.dispatchTouchEvent`, so the overlay never consumes input and
- * costs nothing while disabled.
- */
+
+
+
+
+
+
 object SchnittTouches {
     class Touch(val pointerId: Int) {
         var x by mutableFloatStateOf(0f)
@@ -34,7 +34,7 @@ object SchnittTouches {
 
     val touches = mutableStateListOf<Touch>()
 
-    /** Frame clock for release fades, stamped by the overlay's frame loop. */
+
     var frameNanos by globalState { mutableLongStateOf(0L) }
 
     fun down(pointerId: Int, x: Float, y: Float) {
@@ -50,8 +50,8 @@ object SchnittTouches {
         val touch = touches.firstOrNull { it.pointerId == pointerId } ?: return
         if (!touch.released) {
             touch.released = true
-            // withFrameNanos stamps share the uptime clock; fall back before the
-            // overlay's first frame so a release is never stuck unstamped.
+
+
             touch.releasedAtNanos = frameNanos.takeIf { it != 0L } ?: System.nanoTime()
         }
     }
@@ -69,10 +69,10 @@ private const val TOUCH_FADE_NANOS = 280_000_000L
 
 @Composable
 fun SchnittTouchesOverlay() {
-    // The frame loop runs only while a touch is down or fading out. Running it
-    // unconditionally stamped frameNanos every frame and reading that stamp in
-    // composition recomposed this overlay (and redrew the window) at full frame
-    // rate forever — every screen lagged with the setting on.
+
+
+
+
     LaunchedEffect(SchnittTouches.touches.isNotEmpty()) {
         if (SchnittTouches.touches.isEmpty()) return@LaunchedEffect
         while (isActive) {
@@ -83,7 +83,7 @@ fun SchnittTouchesOverlay() {
     val radiusBase = 22.dp
     val ring = 2.dp
     Canvas(Modifier.fillMaxSize()) {
-        // Read in draw phase so clock ticks invalidate only this Canvas.
+
         val now = SchnittTouches.frameNanos
         val basePx = radiusBase.toPx()
         val ringPx = ring.toPx()
@@ -101,7 +101,7 @@ fun SchnittTouchesOverlay() {
     }
 }
 
-/** Small wrapper so the frame loop reads naturally at the call site. */
+
 private suspend fun withFrameNanosCompat(block: (Long) -> Unit) {
     androidx.compose.runtime.withFrameNanos { block(it) }
 }

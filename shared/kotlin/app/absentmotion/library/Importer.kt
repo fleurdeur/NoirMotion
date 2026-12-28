@@ -147,6 +147,7 @@ class Importer(
         onProgress(0.05f)
         fun stream() = open() ?: throw ImportFailed(txt(R.string.library_err_no_data))
         val head = stream().use { it.readAtMost(4096) }
+        val timeline = if (isPsdHeader(head)) null else timelineKind(head, fileName)
         val tag = head.toString(Charsets.ISO_8859_1)
         if (head.size >= 12 && (tag.startsWith("RIFX") || tag.startsWith("RIFF")) && tag.regionMatches(8, "Egg!", 0, 4)) return fromAep(::stream)
         else if (isPsdHeader(head)) return fromPsd(::stream, fileName, onProgress)
@@ -165,10 +166,11 @@ class Importer(
             val afterEffects = text.contains("<AfterEffectsProject") || (text.contains("<Compositions") && text.contains("Composition"))
             if (afterEffects) fromAepX(text)
             else {
-            onProgress(0.35f)
-            val checked = check(text, own)
-            onProgress(0.65f)
-            listOf(add(store.newId(), checked, emptyMap())).also { onProgress(1f) }
+                onProgress(0.35f)
+                val checked = check(text, own)
+                onProgress(0.65f)
+                listOf(add(store.newId(), checked, emptyMap())).also { onProgress(1f) }
+            }
         }
     } catch (e: OutOfMemoryError) {
         throw ImportFailed(txt(R.string.crash_reason_memory))
@@ -217,7 +219,7 @@ class Importer(
         }
     }
 
-    /** After Effects projects: the reader ports comps, layers, transforms, keyframes, text, solids and precomps. */
+
     private fun fromAep(open: () -> InputStream): List<ImportReport> {
         val id = store.newId()
         val bytes = open().use { it.readAtMost(MaxAep.toInt()) }

@@ -64,8 +64,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Recording size: the app content scaled so its short side matches the
- *  chosen tier (0 = native content size). Always even dimensions for H.264. */
+
+
 internal fun recorderSize(contentW: Int, contentH: Int, tierShortSide: Int): Pair<Int, Int> {
     fun even(v: Float) = ((v / 2).toInt().coerceAtLeast(8)) * 2
     if (contentW <= 0 || contentH <= 0) return 720 to 1280
@@ -75,10 +75,10 @@ internal fun recorderSize(contentW: Int, contentH: Int, tierShortSide: Int): Pai
     return even(contentW * scale) to even(contentH * scale)
 }
 
-/** Consent result + content metrics handed from the settings screen to the service.
- *  The [MediaProjection] itself is only created inside the service, after the
- *  media-projection foreground service is running — Android 14+ requires that
- *  order and throws a SecurityException from getMediaProjection otherwise. */
+
+
+
+
 object ScreenRecorderHolder {
     @Volatile var consentData: Intent? = null
     @Volatile var resultCode: Int = 0
@@ -136,9 +136,9 @@ class ScreenRecorderService : Service() {
         }
     }
 
-    /** Runs the foreground service first, then creates the projection from the
-     *  consent result. Creating the projection before the service runs is what
-     *  crashed on Android 14+ (and some Android 13 OEM builds). */
+
+
+
     private fun prepare() {
         val data = ScreenRecorderHolder.consentData
         if (data == null || ScreenRecorderHolder.resultCode == 0) {
@@ -251,8 +251,8 @@ class ScreenRecorderService : Service() {
         }
         rec.prepare()
         val dpi = ScreenRecorderHolder.densityDpi.takeIf { it > 0 } ?: resources.displayMetrics.densityDpi
-        // OWN_CONTENT_ONLY mirrors just this app's windows, so the system
-        // status bar and navigation buttons never enter the recording.
+
+
         display = try {
             proj.createVirtualDisplay(
                 "noirmotion-recorder", w, h, dpi,
@@ -341,8 +341,8 @@ class ScreenRecorderService : Service() {
         private const val CHANNEL_ID = "screen-recorder"
         private const val NOTIF_ID = 4217
 
-        /** Starts the foreground service (and, with it, the projection). Call
-         *  this as soon as consent is granted, before the countdown ends. */
+
+
         fun prepare(context: Context) {
             try {
                 ContextCompat.startForegroundService(context, Intent(context, ScreenRecorderService::class.java).setAction(ACTION_START))
@@ -363,27 +363,27 @@ class ScreenRecorderService : Service() {
     }
 }
 
-/** Five-second countdown overlay shown just before recording begins. The
- *  foreground service (and projection) is started the moment it appears; the
- *  encoder only starts when the countdown reaches zero. */
+
+
+
 class RecorderCountdownActivity : ComponentActivity() {
     private var launched = false
 
     override fun onDestroy() {
-        // Back-press (or any exit before the countdown finished) must not
-        // leave the prepared foreground service running with no recording.
+
+
         if (!launched) ScreenRecorderService.stop(this)
         super.onDestroy()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Touch-through countdown: the window wraps its content at the top of
-        // the screen and never consumes touches, so the editor behind stays
-        // fully clickable while the five seconds run out. Back still cancels
-        // (onDestroy stops the prepared service before recording starts).
-        // Bars hidden from the countdown window onward, so the mirror never
-        // picks them up when the encoder starts (see MainActivity).
+
+
+
+
+
+
         runCatching {
             val controller = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
             controller.systemBarsBehavior =

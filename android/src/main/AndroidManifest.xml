@@ -201,8 +201,8 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- Screen recorder (Settings > Editor): countdown overlay and
-             the foreground service that owns the projection session. -->
+
+
         <activity
             android:name=".recorder.RecorderCountdownActivity"
             android:exported="false"

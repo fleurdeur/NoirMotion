@@ -81,16 +81,16 @@ class EffectMigration(
         val prefer: List<Rule> = emptyList(),
     )
 
-    /** One effect or setting group that needs the user's decision after import. */
+
     data class Gap(
         val id: String,
         val label: String,
         val properties: List<String>,
-        /** True when the whole effect was missing, not only some of its settings. */
+
         val missing: Boolean = false,
-        /** Native effects that look closest, best first. */
+
         val suggestions: List<String> = emptyList(),
-        /** Effect the importer used as a temporary stand-in, if any. */
+
         val mappedTo: String? = null,
     ) : java.io.Serializable
 
@@ -147,8 +147,8 @@ class EffectMigration(
                 }) else convertedEffect
             }
             if (rule == null && node.name == "effect" && node["id"] == "absent.cube") oldAlightCube(node)?.let { renamed = true; return it }
-            // Effects nothing maps to are still offered for manual replacement,
-            // with every property (and its keyframes/easing) left intact.
+
+
             if (node.name == "effect" && rule == null && own == null) {
                 val id = node["id"]
                 val known = id != null && (definitionsById.containsKey(id) || definitionsByKey.containsKey(id)) || id == "absent.cube"
@@ -187,7 +187,7 @@ class EffectMigration(
         return if (missing.isEmpty()) null else effect.copy(children = effect.children + missing.map { edge.with("name", it) })
     }
 
-    /** A conservative match: only exporter spelling/punctuation variants, never vague similarity. */
+
     private fun inferTarget(effect: XmlNode): EffectDefinition? {
         val id = effect["id"] ?: return null
         if (definitionsById.containsKey(id) || definitionsByKey.containsKey(id)) return null
@@ -207,10 +207,10 @@ class EffectMigration(
             ?: catalog.definitions.firstOrNull { target -> targetNames(target).any { it in sources } }
     }
 
-    /** Stable, punctuation-insensitive property matching for exporter name variants. */
+
     private fun matchName(value: String): String = value.lowercase().filter { it.isLetterOrDigit() }
 
-    /** Swaps one imported effect for a chosen one, keeping every property value, keyframe, and easing. */
+
     private fun remap(effect: XmlNode, definition: EffectDefinition): XmlNode {
         if (effect.name != "effect") return effect
         val from = effect["id"]
@@ -241,11 +241,11 @@ class EffectMigration(
         )
     }
 
-    /**
-     * Normalizes a converted color to #aarrggbb. Other editors export colors
-     * as #rrggbb or as rgb triplets in 0-255 (or 0-1) space; NoirMotion's color
-     * params parse only #aarrggbb, so anything else fell back to black.
-     */
+
+
+
+
+
     private fun colorText(text: String): String {
         var t = text.trim()
         if (t.startsWith("rgb", true)) t = t.substringAfter('(', "").substringBeforeLast(')', "").trim()
@@ -268,7 +268,7 @@ class EffectMigration(
         return text
     }
 
-    /** Rewrites a color property's value and every keyframe value as #aarrggbb, keeping easing. */
+
     private fun XmlNode.colored(): XmlNode = copy(
         attrs = attrs["value"]?.let { attrs + ("value" to colorText(it)) } ?: attrs,
         children = children.map { if (it.name == "kf" && it["v"] != null) it.with("v", colorText(it["v"]!!)) else it },
@@ -446,10 +446,10 @@ class EffectMigration(
             if (name in gates || (turn != null && (name == turn.quat || name == turn.spin))) continue
             val conversions = rule.params[name]
             if (conversions == null) {
-                // No explicit conversion, but the target has a parameter with
-                // the same name (or the same label): carry the property over
-                // whole, so its value, keyframes and easing survive instead of
-                // being silently dropped.
+
+
+
+
                 val same = own.params.firstOrNull { it.id == name }
                     ?: child["label"]?.let { label -> own.params.firstOrNull { it.label.equals(label, true) } }
                 if (same != null) made.putIfAbsent(same.id, property(child, same.id, same.type) { if (same.type == "color") colorText(it) else it })
