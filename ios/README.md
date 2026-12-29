@@ -65,7 +65,7 @@ Signed by Xcode with the separate NoirMotion Apple ID (never a personal Apple ID
    details at developer.apple.com/account when signed in with that account.
 6. Create `ios/App/Signing.xcconfig` with the single line `DEVELOPMENT_TEAM = <team ID>`.
 7. Build: `AM_SKIA_LIBS=<device Skia out folder> ios/build.sh iphoneos Release`. The first signed build creates the
-   provisioning profile. If Xcode says the bundle ID is not available, the free team cannot use `app.NoirMotion.ios`; ask before
+   provisioning profile. If Xcode says the bundle ID is not available, the free team cannot use `app.absentmotion.ios`; ask before
    changing it.
 8. `xcrun devicectl list devices` shows the iPad's identifier. Install with
    `xcrun devicectl device install app --device <identifier> ios/build/DerivedData/Build/Products/Release-iphoneos/NoirMotion.app`.
