@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 key="$HOME/noirmotion-release.jks"
 [ -e "$key" ] && { echo "$key already exists; keep using it" >&2; exit 1; }
 printf 'New keystore password (6+ characters, no backslashes): '
-stty -echo; read -r KEYSTORE_PASSWORD; stty echo; echo
+stty -echo 2>/dev/null || true; read -r KEYSTORE_PASSWORD; stty echo 2>/dev/null || true; echo
 export KEYSTORE_PASSWORD
 keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD \
   -alias release -keyalg RSA -keysize 4096 -validity 10000 -dname CN=NoirMotion
