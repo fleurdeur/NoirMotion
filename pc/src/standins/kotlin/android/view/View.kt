@@ -5,6 +5,8 @@ import android.content.Desk
 
 interface ViewParent { fun requestDisallowInterceptTouchEvent(disallow: Boolean) {} }
 
+open class Window(val decorView: View = View())
+
 open class View(val context: Context = Desk.context) {
     val resources: android.content.res.Resources get() = android.content.res.Resources
     open var isEnabled = true
@@ -25,6 +27,7 @@ open class View(val context: Context = Desk.context) {
     fun announceForAccessibility(text: CharSequence?) {}
     fun sendAccessibilityEvent(type: Int) {}
     fun getLocationOnScreen(out: IntArray) { out[0] = 0; out[1] = 0 }
+    fun getWindowVisibleDisplayFrame(out: android.graphics.Rect) { out.left = 0; out.top = 0; out.right = width; out.bottom = height }
     companion object {
         val Desktop = View()
         const val VISIBLE = 0; const val INVISIBLE = 4; const val GONE = 8

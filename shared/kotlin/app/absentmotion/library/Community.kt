@@ -38,7 +38,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import app.absentmotion.ui.editor.matchesSearch
 
-private val COMMUNITY_OWNER = HOME_PAGE.removePrefix("https://github.com/").substringBefore('/')
+private const val COMMUNITY_OWNER = "Comett1225"
 val COMMUNITY_RAW = "https://raw.githubusercontent.com/$COMMUNITY_OWNER/AbsentMotion-Community/main/"
 
 private const val INDEX_MAX_BYTES = 4L shl 20

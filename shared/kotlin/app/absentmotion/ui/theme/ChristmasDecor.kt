@@ -36,23 +36,23 @@ private val BaubleRed = Color(0xFFC94F38)
 private val BaubleGreen = Color(0xFF3E9B57)
 private val BaubleGold = Color(0xFFD9A94F)
 
-/** Packed snow flakes: 5 floats each (x, y, speed, radius dp, sway phase), no per-frame allocation. */
+
 private class Flakes(floats: FloatArray) {
     val data: FloatArray = floats
     val count: Int = floats.size / 5
 
     companion object {
-        /** Deterministic snow, capped so the canvas never overdraws on big screens. */
+
         fun create(count: Int): Flakes {
             val random = java.util.Random(20251225L)
             val floats = FloatArray(count * 5)
             for (i in 0 until count * 5) {
                 floats[i] = when (i % 5) {
-                    0 -> random.nextFloat() // x fraction
-                    1 -> random.nextFloat() // y fraction
-                    2 -> 0.015f + random.nextFloat() * 0.045f // fall speed
-                    3 -> 1.5f + random.nextFloat() * 3.5f // radius dp
-                    else -> random.nextFloat() * 6.28f // sway phase
+                    0 -> random.nextFloat()
+                    1 -> random.nextFloat()
+                    2 -> 0.015f + random.nextFloat() * 0.045f
+                    3 -> 1.5f + random.nextFloat() * 3.5f
+                    else -> random.nextFloat() * 6.28f
                 }
             }
             return Flakes(floats)
@@ -60,18 +60,18 @@ private class Flakes(floats: FloatArray) {
     }
 }
 
-/**
- * Christmas decorations for the whole app: a sagging garland with twinkling
- * bulbs and swaying ornaments along the top edge (every screen), plus falling
- * snow on the home screen.
- *
- * Everything is drawn in a single Canvas from a single clock, so there is no
- * per-view animation and no layout work. The whole wire is one path (one
- * drawPath per frame), the clock is read in the draw phase so a tick never
- * recomposes, and flakes are a preallocated primitive array. The clock runs
- * faster while the user plays or scrubs ("creating motion") and is fully static
- * when the system animator scale is off (reduced motion).
- */
+
+
+
+
+
+
+
+
+
+
+
+
 @Composable
 fun ChristmasOverlay(snow: Boolean, playing: () -> Boolean, timeMs: () -> Int, modifier: Modifier = Modifier) {
     if (!Am.palette.christmas) return
@@ -89,7 +89,7 @@ fun ChristmasOverlay(snow: Boolean, playing: () -> Boolean, timeMs: () -> Int, m
     val transition = rememberInfiniteTransition(label = "christmas")
     val tick by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(60_000, easing = LinearEasing)), label = "christmas-tick")
     val flakes = remember(snow) { Flakes.create(if (snow) 90 else 0) }
-    // phase seconds, last tick, last editor time — mutated only inside draw.
+
     val clock = remember { FloatArray(3) }
     Canvas(modifier.fillMaxSize()) {
         if (size.width <= 0f || size.height <= 0f) return@Canvas
@@ -115,7 +115,7 @@ private fun DrawScope.drawGarland(t: Float, topY: Float) {
     val bulbR = 3.2.dp.toPx()
     val bulbOff = 2.5.dp.toPx()
 
-    // One path for the whole wire, so a single drawPath per frame.
+
     val wire = Path()
     val bulbColors = arrayOf(BulbRed, BulbGreen, BulbGold, BulbCream)
     val baubles = arrayOf(BaubleRed, BaubleGold, BaubleGreen)

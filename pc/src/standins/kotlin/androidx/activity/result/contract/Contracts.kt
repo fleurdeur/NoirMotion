@@ -45,7 +45,7 @@ object ActivityResultContracts {
     class RequestMultiplePermissions : ActivityResultContract<Array<String>, Map<String, Boolean>>() {
         override fun desktop(input: Array<String>): Map<String, Boolean> = input.associateWith { true }
     }
-    class StartActivityForResult : ActivityResultContract<android.content.Intent, Any?>() {
-        override fun desktop(input: android.content.Intent): Any? = null
+    class StartActivityForResult : ActivityResultContract<android.content.Intent, androidx.activity.result.ActivityResult>() {
+        override fun desktop(input: android.content.Intent): androidx.activity.result.ActivityResult = androidx.activity.result.ActivityResult(0, null)
     }
 }

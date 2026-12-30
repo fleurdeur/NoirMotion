@@ -9,8 +9,8 @@ import org.junit.Test
 class UpdateVerifyTest {
     private val key = "5faf3479" + "0".repeat(56)
     private val other = "27acf757" + "0".repeat(56)
-    private val installed = InstalledApp("app.absentmotion", 40, "4.1.3", "foss", setOf(key))
-    private val good = ApkFacts("app.absentmotion", 41, "4.1.4", "foss", setOf(key), setOf(key))
+    private val installed = InstalledApp("com.fleurdeur.noir", 40, "4.1.3", "foss", setOf(key))
+    private val good = ApkFacts("com.fleurdeur.noir", 41, "4.1.4", "foss", setOf(key), setOf(key))
 
     @Test fun theMatchingNewerSameKeyApkPasses() {
         assertNull(judgeApk(good, installed, "4.1.4"))
@@ -18,7 +18,7 @@ class UpdateVerifyTest {
 
     @Test fun anotherAppOrAnotherVariantIsRefused() {
         assertEquals(UpdateFailure.WrongApp, judgeApk(null, installed, "4.1.4"))
-        assertEquals(UpdateFailure.WrongApp, judgeApk(good.copy(packageName = "app.absentmotion.fake"), installed, "4.1.4"))
+        assertEquals(UpdateFailure.WrongApp, judgeApk(good.copy(packageName = "com.fleurdeur.noir.fake"), installed, "4.1.4"))
         assertEquals(UpdateFailure.WrongApp, judgeApk(good.copy(variant = "play"), installed, "4.1.4"))
         assertEquals(UpdateFailure.WrongApp, judgeApk(good.copy(variant = "compat"), installed, "4.1.4"))
         assertEquals(UpdateFailure.WrongApp, judgeApk(good.copy(variant = null), installed, "4.1.4"))

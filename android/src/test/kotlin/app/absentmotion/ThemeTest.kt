@@ -97,7 +97,7 @@ class ThemeTest {
     }
 
     @Test fun builtInPalettesAreListedAndDiffer() {
-        assertEquals(listOf("AbsentMotion", "Dark", "Daylight", "LightGreen"), Palette.BuiltIn.map { it.first })
+        assertEquals(listOf("AbsentMotion", "Dark", "Daylight", "LightGreen", "Christmas", "ios"), Palette.BuiltIn.map { it.first })
         assertTrue(Palette.Dark.HomeBg.luminance() < 0.5f)
         assertNotEquals(Palette.AbsentMotion, Palette.Daylight)
         assertTrue(Palette.Daylight.TopBar.luminance() > 0.5f)

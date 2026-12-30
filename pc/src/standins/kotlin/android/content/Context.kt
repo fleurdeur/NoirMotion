@@ -53,6 +53,7 @@ open class Context {
 
     companion object {
         const val MODE_PRIVATE = 0
+        const val MEDIA_PROJECTION_SERVICE = "media_projection"
     }
 }
 

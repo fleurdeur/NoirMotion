@@ -178,7 +178,7 @@ data class EffectDefinition(
         })
     }
 
-    /** Effective downsample for a pass given this effect's sample count: fewer samples = higher downsample = lower quality but faster. */
+
     fun qualityDownsample(baseDownsample: Int): Int = if (samples <= 1) baseDownsample.coerceAtLeast(2) else baseDownsample
 
     fun bounded(param: EffectParam, seconds: Float, value: (EffectParam) -> Float): EffectParam {

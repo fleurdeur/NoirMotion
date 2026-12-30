@@ -2168,6 +2168,14 @@
       "desktop": null,
       "reason": "workarounds for old Android versions"
     },
+    "app/absentmotion/recorder/DesktopScreenRecorder.kt": {
+      "desktop": "pc/src/standins/kotlin/app/absentmotion/recorder/RecorderStubs.kt",
+      "reason": "Android placeholder for the desktop recorder; the real Android recorder is ScreenRecorderService"
+    },
+    "app/absentmotion/recorder/ScreenRecorder.kt": {
+      "desktop": "pc/src/standins/kotlin/app/absentmotion/recorder/RecorderStubs.kt",
+      "reason": "Android MediaProjection foreground service; desktop recording uses its own Robot-based recorder"
+    },
     "app/absentmotion/platform/StorageAccess.kt": {
       "desktop": "pc/src/standins/kotlin/app/absentmotion/platform/DesktopPlatform.kt",
       "reason": "storage permission prompt; always granted on desktop"

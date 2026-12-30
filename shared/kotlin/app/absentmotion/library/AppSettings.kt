@@ -64,18 +64,18 @@ class AppSettings(internal val context: Context) {
     private var christmasSnowState by mutableStateOf(prefs.getBoolean("christmasSnow", true))
     private var showTouchesState by mutableStateOf(prefs.getBoolean("showTouches", false))
 
-    /** Snowfall behind the home screen; only meaningful in the Christmas theme. */
+
     var christmasSnow: Boolean
         get() = christmasSnowState
         set(value) { christmasSnowState = value; prefs.edit().putBoolean("christmasSnow", value).apply() }
 
-    /** Draw a ring for every finger (Aurea-style "show touches"). */
+
     var showTouches: Boolean
         get() = showTouchesState
         set(value) { showTouchesState = value; prefs.edit().putBoolean("showTouches", value).apply() }
 
-    // Screen recorder (Settings > Editor): 0 = native size, else the short
-    // side in pixels (480/720/1080/1440).
+
+
     private var recorderResolutionState by mutableIntStateOf(prefs.getInt("recorderResolution", 720))
     var recorderResolution: Int
         get() = recorderResolutionState

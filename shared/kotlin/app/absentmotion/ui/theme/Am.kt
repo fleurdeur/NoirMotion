@@ -73,7 +73,7 @@ data class Palette(
     val SelectionBorder: Color? = null,
     val SelectionHandle: Color? = null,
     val KeyDiamond: Color? = null,
-    /** The Christmas edition: enables the decoration overlay (garland, ornaments, snow). */
+
     val christmas: Boolean = false,
 ) {
     fun toMap(): Map<String, Color> = linkedMapOf(
@@ -487,7 +487,7 @@ data class Palette(
             PressHome = Color(0x12000000),
         )
 
-        /** Eye-comfort Christmas: deep pine greens with warm muted red accents and cream home ink. */
+
         val Christmas = AbsentMotion.copy(
             TopBar = Color(0xFF0B100C),
             PreviewBg = Color(0xFF0A0E0B),
@@ -534,15 +534,15 @@ data class Palette(
             HomeBg = Color(0xFFF3E9DC),
             Card = Color(0xFFFFFFFF),
             SheetBg = Color(0xFFEAE1D3),
-            Navy = Color(0xFFF3E9DC),
-            HomeAccent = Color(0xFFE08A70),
-            OnNavy = Color(0xFF3A2415),
-            OnNavyAccent = Color(0xFF1E6B3A),
-            NavyHi = Color(0xFFE7DCC8),
+            Navy = Color(0xFF3A2415),
+            HomeAccent = Color(0xFFA8452C),
+            OnNavy = Color(0xFFF3E9DC),
+            OnNavyAccent = Color(0xFFF2B8A0),
+            NavyHi = Color(0xFF4A3020),
             NavyLine = Color(0xFF8A7A63),
             HomeInk = Color(0xFF2A1E14),
             HomeMid = Color(0xFF6B5B49),
-            HomeDim = Color(0xFF7A6A58),
+            HomeDim = Color(0xFF6B5B49),
             HomeFaint = Color(0xFFB8A896),
             HomeLine = Color(0xFFDCD0C0),
             HomePanel = Color(0xFFEAE1D3),
@@ -554,11 +554,11 @@ data class Palette(
             christmas = true,
         )
 
-        /**
-     * Experimental iOS-like look: iOS system blue, near-black grouped backgrounds
-     * and crisp light/dark surfaces. The glass, blur and sliding-navbar effects
-     * that belong to it are applied by the platform layer (Haze on Android).
-     */
+
+
+
+
+
     val Ios = Dark.copy(
         TopBar = Color(0xFF0C0C0E),
         PreviewBg = Color(0xFF000000),
@@ -583,7 +583,7 @@ data class Palette(
         Faint = Color(0xFF8E8E93),
         Inactive = Color(0xFF636366),
         OnScrim = Color(0xFFFFFFFF),
-        Accent = Color(0xFF0A84FF),
+        Accent = Color(0xFF6CB4FF),
         AccentLit = Color(0xFF409CFF),
         AccentGlow = Color(0xFF7AB8FF),
         AccentDeep = Color(0xFF1A3A5C),
@@ -592,24 +592,24 @@ data class Palette(
         CoolDeep = Color(0xFF1A4A5C),
         Gold = Color(0xFFFFD60A),
         Favorite = Color(0xFFFFD60A),
-        Warning = Color(0xFFFF453A),
+        Warning = Color(0xFFFF8A84),
         Bookmark = Color(0xFFFF375F),
         LayerBar = Color(0xFF64D2FF),
         LayerBarStripe = Color(0xFF5AC8FA),
         TextBar = Color(0xFFFFD60A),
         TextBarStripe = Color(0xFFFFD60A),
-        AudioBar = Color(0xFFBF5AF2),
+        AudioBar = Color(0xFF8E3CC4),
         AudioWave = Color(0xFFE5D4F5),
         OnBar = Color(0xFF0C0C0E),
         OnAudioBar = Color(0xFFFFFFFF),
         HomeBg = Color(0xFFF2F2F7),
         Card = Color(0xFFFFFFFF),
         SheetBg = Color(0xFFE9E9EF),
-        Navy = Color(0xFFF2F2F7),
+        Navy = Color(0xFF1C1C1E),
         HomeAccent = Color(0xFF0A84FF),
-        OnNavy = Color(0xFF0C0C0E),
-        OnNavyAccent = Color(0xFF0A84FF),
-        NavyHi = Color(0xFFEBEBF5),
+        OnNavy = Color(0xFFF2F2F7),
+        OnNavyAccent = Color(0xFF64ADFF),
+        NavyHi = Color(0xFF3A3A3C),
         NavyLine = Color(0xFFC7C7CC),
         HomeInk = Color(0xFF0C0C0E),
         HomeMid = Color(0xFF3A3A3C),

@@ -56,6 +56,18 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            case "$GITHUB_REF" in refs/tags/*) echo "::error::KEYSTORE_BASE64 is not set, refusing to release unsigned APKs"; exit 1;; esac
+            echo "::warning::No release keystore: these APKs are unsigned and cannot be installed"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > signing.properties
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
@@ -64,8 +76,11 @@ jobs:
         run: tools/build_skia.sh
       - name: Build the foss APK
         run: ./gradlew :app:assembleFossRelease --no-daemon
-      - name: Check unsigned APK packaging
-        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
+      - name: Check APK packaging and signature
+        run: |
+          mode=""
+          [ -f signing.properties ] || mode=--unsigned
+          python3 tools/apk_check.py $mode android/build/outputs/apk/foss/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: foss-apk
@@ -107,6 +122,18 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            case "$GITHUB_REF" in refs/tags/*) echo "::error::KEYSTORE_BASE64 is not set, refusing to release unsigned APKs"; exit 1;; esac
+            echo "::warning::No release keystore: these APKs are unsigned and cannot be installed"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > signing.properties
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
@@ -117,8 +144,11 @@ jobs:
           tools/build_skia.sh compat32
       - name: Build the compat APKs
         run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
-      - name: Check unsigned APK packaging
-        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
+      - name: Check APK packaging and signature
+        run: |
+          mode=""
+          [ -f signing.properties ] || mode=--unsigned
+          python3 tools/apk_check.py $mode android/build/outputs/apk/compat/release/*.apk android/build/outputs/apk/compat32/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: compat-apk
@@ -164,6 +194,18 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            case "$GITHUB_REF" in refs/tags/*) echo "::error::KEYSTORE_BASE64 is not set, refusing to release unsigned APKs"; exit 1;; esac
+            echo "::warning::No release keystore: these APKs are unsigned and cannot be installed"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > signing.properties
       - name: Prepare the source as F-Droid does
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
@@ -176,8 +218,11 @@ jobs:
         run: |
           ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
           for apk in android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk; do mv "$apk" "${apk%-release*}-x86_64-release${apk##*-release}"; done
-      - name: Check unsigned APK packaging
-        run: python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
+      - name: Check APK packaging and signature
+        run: |
+          mode=""
+          [ -f signing.properties ] || mode=--unsigned
+          python3 tools/apk_check.py $mode android/build/outputs/apk/foss/release/*.apk android/build/outputs/apk/compat/release/*.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: x86_64-apk
@@ -204,14 +249,56 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          version=$(sed -n 's/^versionName=//p' version.properties)
+          tag="${GITHUB_REF_NAME}"
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::tag $tag does not match versionName=$version in version.properties"
+            exit 1
+          fi
+          declare -A names=(
+            [app-foss-release.apk]="NoirMotion-$version-foss.apk"
+            [app-compat-release.apk]="NoirMotion-$version-compatible.apk"
+            [app-compat32-release.apk]="NoirMotion-$version-compatible-32bit.apk"
+            [app-foss-x86_64-release.apk]="NoirMotion-$version-foss-x86_64.apk"
+            [app-compat-x86_64-release.apk]="NoirMotion-$version-compatible-x86_64.apk"
+          )
           mapfile -t apks < <(find artifacts -type f -name '*.apk' | sort)
-          if [ "${#apks[@]}" -eq 0 ]; then echo "no APKs were downloaded" >&2; exit 1; fi
-          echo "Releasing ${GITHUB_REF_NAME} with ${#apks[@]} APK(s):"
-          printf '  %s\n' "${apks[@]}"
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "${apks[@]}" --clobber
+          mkdir -p release
+          for apk in "${apks[@]}"; do
+            base=$(basename "$apk")
+            target=${names[$base]:-}
+            if [ -z "$target" ]; then
+              echo "::error::unexpected APK $apk"
+              exit 1
+            fi
+            cp "$apk" "release/$target"
+          done
+          mapfile -t files < <(find release -type f -name '*.apk' | sort)
+          if [ "${#files[@]}" -ne "${#names[@]}" ]; then
+            echo "::error::expected ${#names[@]} APKs, found ${#files[@]}"
+            find artifacts -type f | sort >&2
+            exit 1
+          fi
+          notes=release-notes.md
+          {
+            printf '> **Download the one for your device**\n'
+            printf '> - **Latest** (`NoirMotion-%s-foss.apk`): Android 13 and newer. Every feature.\n' "$version"
+            printf '> - **Compatible** (`NoirMotion-%s-compatible.apk`): Android 8 to 12. The heaviest AI tools ask before each use.\n' "$version"
+            printf '> - **Compatible 32-bit** (`NoirMotion-%s-compatible-32bit.apk`): phones with a 32-bit system, such as many Android Go phones. Same features as Compatible.\n' "$version"
+            printf '> - **Chromebooks with Intel or AMD** (`NoirMotion-%s-foss-x86_64.apk`, or `NoirMotion-%s-compatible-x86_64.apk` on Android 9 to 12).\n' "$version" "$version"
+            printf '>\n'
+            printf '> Not sure which file? The [download page](https://fleurdeur.github.io/NoirMotion/download.html) picks it for you.\n\n'
+            sed '1{/^# /d;}' "shared/assets/whats-new/$version.md"
+          } > "$notes"
+          title="NoirMotion $version"
+          echo "Releasing $title ($tag) with ${#files[@]} APKs:"
+          printf '  %s\n' "${files[@]}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "$title" --notes-file "$notes"
+            gh release upload "$tag" "${files[@]}" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "${apks[@]}" --title "${GITHUB_REF_NAME}" --generate-notes
+            gh release create "$tag" "${files[@]}" --title "$title" --notes-file "$notes"
           fi
 
   verify:

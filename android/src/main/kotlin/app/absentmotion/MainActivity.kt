@@ -218,7 +218,7 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.inAppLanguage())
 
-    /** Feeds the Show Touches overlay before Compose sees the event; never consumes it. */
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         if (::settings.isInitialized && settings.showTouches) {
             val touches = app.absentmotion.ui.theme.SchnittTouches
@@ -566,11 +566,11 @@ class MainActivity : ComponentActivity() {
 
     private fun updateVisible() = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
 
-    /**
-     * While the screen recorder runs, the system bars hide (transient by
-     * swipe): the recorder mirrors the whole display, so hidden bars never
-     * enter the recording even on devices that ignore OWN_CONTENT_ONLY.
-     */
+
+
+
+
+
     private fun setSystemBarsHidden(hidden: Boolean) {
         runCatching {
             val controller = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
@@ -1266,7 +1266,7 @@ private fun DeskMenuRow(color: Color, menu: @androidx.compose.runtime.Composable
     Box(Modifier.fillMaxWidth().height(44.dp).background(color)) {
         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             menu()
-            Text("AbsentMotion", Modifier.padding(start = 8.dp), color = if (color.luminance() > 0.5f) Am.Navy else Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Text("Noir Motion", Modifier.padding(start = 8.dp), color = if (color.luminance() > 0.5f) Am.Navy else Am.OnDark, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
         }
         if (app.absentmotion.ui.home.DeskModals.open > 0) Box(
             Modifier.matchParentSize().background(Color.Black.copy(alpha = app.absentmotion.ui.home.DeskModals.ScrimAlpha * app.absentmotion.ui.home.DeskModals.fade))

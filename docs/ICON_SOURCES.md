@@ -53,7 +53,7 @@ listing and the README; the macOS and Linux icons keep their own padded frame.
 | File | What | Source | Licence |
 | --- | --- | --- | --- |
 | `android/src/main/res/drawable/ic_launcher_foreground.xml` | adaptive icon mark | own drawing (`tools/icon/make_icon.py`) | Apache-2.0 (own) |
-| `android/src/main/res/drawable/ic_launcher_background.xml` | flat colour #FF5A36 | own | Apache-2.0 (own) |
+| `android/src/main/res/drawable/ic_launcher_background.xml` | flat colour #121216 | own | Apache-2.0 (own) |
 | `tools/icon/mark.svg` | the mark on its background | own drawing | Apache-2.0 (own) |
 
 ## Icons

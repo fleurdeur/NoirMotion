@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import math, os, sys
 
-BG = "#FF5A36"
+BG = "#121216"
 FG = "#FFFFFF"
 C = 54.0
 R = 24.0

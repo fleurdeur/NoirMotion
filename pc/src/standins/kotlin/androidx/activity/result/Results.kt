@@ -1,6 +1,9 @@
 package androidx.activity.result
 
 import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
+
+class ActivityResult(val resultCode: Int, val data: Intent?)
 
 class PickVisualMediaRequest(val mediaType: ActivityResultContracts.PickVisualMedia.VisualMediaType = ActivityResultContracts.PickVisualMedia.ImageAndVideo)
 

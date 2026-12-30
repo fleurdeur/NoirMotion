@@ -5,7 +5,7 @@ files, sound and frames; FFamp is the submodule `../third_party/FFamp`), the sou
 native build (`build.sh`, using `native/macos.cmake`) and the app icon.
 
 The macOS app reads, plays, exports and converts media with FFamp (`MediaEngine` in
-`pc/src/standins/kotlin/app/NoirMotion/media`); the app has no FFmpeg. FFamp uses libopus, LAME, libvorbis, libogg, OpenAPV,
+`pc/src/standins/kotlin/app/absentmotion/media`); the app has no FFmpeg. FFamp uses libopus, LAME, libvorbis, libogg, OpenAPV,
 libvpx, dav1d and SVT-AV1 (and mpg123 when LAME is built with its decoder) when CMake finds them; DivX and Xvid video play
 through FFamp's own MPEG-4 Part 2 decoder, and H.264 export falls back to FFamp's own encoder when VideoToolbox refuses.
 `build.sh arm64` and `build.sh x64` stop when the codec folder lacks dav1d, SVT-AV1, libvpx or libopus.

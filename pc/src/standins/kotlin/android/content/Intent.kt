@@ -13,6 +13,15 @@ open class Intent() {
     constructor(action: String?) : this() { this.action = action }
     constructor(action: String?, uri: Uri?) : this() { this.action = action; data = uri }
     constructor(context: Context?, cls: Class<*>?) : this()
+    constructor(other: Intent) : this() {
+        action = other.action
+        data = other.data
+        type = other.type
+        flags = other.flags
+        extras.putAll(other.extras)
+        categories += other.categories
+        clipData = other.clipData
+    }
     fun putExtra(key: String, value: Any?): Intent = apply { extras[key] = value }
     fun putParcelableArrayListExtra(key: String, value: ArrayList<*>?): Intent = putExtra(key, value)
     fun putStringArrayListExtra(key: String, value: ArrayList<String>?): Intent = putExtra(key, value)
