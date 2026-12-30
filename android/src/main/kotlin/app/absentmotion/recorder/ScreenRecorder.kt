@@ -321,7 +321,7 @@ class ScreenRecorderService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle(if (recording) "NoirMotion is recording" else "Screen recording")
+            .setContentTitle(if (recording) "Noir Motion is recording" else "Screen recording")
             .setContentText(if (recording) "Screen recording in progress" else "Recording starts in a moment…")
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

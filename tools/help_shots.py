@@ -990,7 +990,7 @@ add a shot:
 def main():
     parser = argparse.ArgumentParser(description="Capture the annotated pictures of the help from an emulator and place them in the pages",
                                      epilog=USAGE, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--package", default=os.environ.get("AM_PACKAGE") or "app.absentmotion.t")
+    parser.add_argument("--package", default=os.environ.get("AM_PACKAGE") or "com.fleurdeur.noir.t")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="capture shots from the emulator named by ANDROID_SERIAL")
     run.add_argument("--only", help="comma separated shot ids")

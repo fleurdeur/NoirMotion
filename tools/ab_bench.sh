@@ -17,7 +17,7 @@ fi
 "${adb[@]}" install -r -t "$results/app.apk" >/dev/null
 launch() {
   "${adb[@]}" shell am force-stop $pkg
-  "${adb[@]}" shell am start -W -n $pkg/.MainActivity "$@" >/dev/null
+  "${adb[@]}" shell am start -W -n $pkg/app.absentmotion.MainActivity "$@" >/dev/null
 }
 for mode in standard ffamp; do
   launch --ez mediaFfamp "$([ $mode = ffamp ] && echo true || echo false)"

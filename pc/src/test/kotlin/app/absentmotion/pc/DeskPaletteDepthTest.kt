@@ -106,7 +106,7 @@ class DeskPaletteDepthTest {
             onAllNodesWithText("Export").filter(hasClickAction()).onLast().performClick()
             settle()
             onAllNodesWithText("GIMP palette (.gpl)").filter(hasClickAction()).onFirst().performClick()
-            val written = exports.resolve("Documents/AbsentMotion/Sunset.gpl")
+            val written = exports.resolve("Documents/NoirMotion/Sunset.gpl")
             waitUntil(timeoutMillis = 10_000) { written.isFile }
             assertTrue(written.readText().contains("20 120 200"))
             waitUntil(timeoutMillis = 5_000) { Toast.current.value?.text?.contains(File("Documents", "AbsentMotion").path) == true }

@@ -490,7 +490,7 @@
     },
     "ui/home/AboutScreen.kt": {
       "swift": ["Home/About.swift"],
-      "hash": "04ca63f42b5f"
+      "hash": "1e603780e838"
     },
     "ui/home/BackupUi.kt": {
       "swift": ["Home/Backup.swift"],
