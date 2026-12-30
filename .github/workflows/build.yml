@@ -249,14 +249,56 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          version=$(sed -n 's/^versionName=//p' version.properties)
+          tag="${GITHUB_REF_NAME}"
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::tag $tag does not match versionName=$version in version.properties"
+            exit 1
+          fi
+          declare -A names=(
+            [app-foss-release.apk]="NoirMotion-$version-foss.apk"
+            [app-compat-release.apk]="NoirMotion-$version-compatible.apk"
+            [app-compat32-release.apk]="NoirMotion-$version-compatible-32bit.apk"
+            [app-foss-x86_64-release.apk]="NoirMotion-$version-foss-x86_64.apk"
+            [app-compat-x86_64-release.apk]="NoirMotion-$version-compatible-x86_64.apk"
+          )
           mapfile -t apks < <(find artifacts -type f -name '*.apk' | sort)
-          if [ "${#apks[@]}" -eq 0 ]; then echo "no APKs were downloaded" >&2; exit 1; fi
-          echo "Releasing ${GITHUB_REF_NAME} with ${#apks[@]} APK(s):"
-          printf '  %s\n' "${apks[@]}"
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "${apks[@]}" --clobber
+          mkdir -p release
+          for apk in "${apks[@]}"; do
+            base=$(basename "$apk")
+            target=${names[$base]:-}
+            if [ -z "$target" ]; then
+              echo "::error::unexpected APK $apk"
+              exit 1
+            fi
+            cp "$apk" "release/$target"
+          done
+          mapfile -t files < <(find release -type f -name '*.apk' | sort)
+          if [ "${#files[@]}" -ne "${#names[@]}" ]; then
+            echo "::error::expected ${#names[@]} APKs, found ${#files[@]}"
+            find artifacts -type f | sort >&2
+            exit 1
+          fi
+          notes=release-notes.md
+          {
+            printf '> **Download the one for your device**\n'
+            printf '> - **Latest** (`NoirMotion-%s-foss.apk`): Android 13 and newer. Every feature.\n' "$version"
+            printf '> - **Compatible** (`NoirMotion-%s-compatible.apk`): Android 8 to 12. The heaviest AI tools ask before each use.\n' "$version"
+            printf '> - **Compatible 32-bit** (`NoirMotion-%s-compatible-32bit.apk`): phones with a 32-bit system, such as many Android Go phones. Same features as Compatible.\n' "$version"
+            printf '> - **Chromebooks with Intel or AMD** (`NoirMotion-%s-foss-x86_64.apk`, or `NoirMotion-%s-compatible-x86_64.apk` on Android 9 to 12).\n' "$version" "$version"
+            printf '>\n'
+            printf '> Not sure which file? The [download page](https://fleurdeur.github.io/NoirMotion/download.html) picks it for you.\n\n'
+            sed '1{/^# /d;}' "shared/assets/whats-new/$version.md"
+          } > "$notes"
+          title="NoirMotion $version"
+          echo "Releasing $title ($tag) with ${#files[@]} APKs:"
+          printf '  %s\n' "${files[@]}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "$title" --notes-file "$notes"
+            gh release upload "$tag" "${files[@]}" --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" "${apks[@]}" --title "${GITHUB_REF_NAME}" --generate-notes
+            gh release create "$tag" "${files[@]}" --title "$title" --notes-file "$notes"
           fi
 
   verify:
